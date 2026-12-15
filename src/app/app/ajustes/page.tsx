@@ -13,6 +13,7 @@ import { requireUser, isPro } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
 import { changePasswordAction } from "@/app/actions/learning";
 import { updateProfileAction } from "@/app/actions/jumps";
+import { toggleTwoFactorAction } from "@/app/actions/two-factor";
 import { dateLong } from "@/lib/format";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -34,6 +35,8 @@ export default async function SettingsPage({
   const okMessages: Record<string, string> = {
     perfil: "Perfil actualizado.",
     password: "Contraseña actualizada.",
+    "2fa-on": "Verificación en dos pasos activada. La próxima vez te pediremos un código.",
+    "2fa-off": "Verificación en dos pasos desactivada.",
   };
 
   return (
@@ -144,6 +147,32 @@ export default async function SettingsPage({
                 <dd>{dateLong(user.createdAt)}</dd>
               </div>
             </dl>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <div>
+                <p className="panel-kicker">Seguridad</p>
+                <h2>Verificación en dos pasos</h2>
+              </div>
+              <ShieldCheck size={19} className="panel-icon" />
+            </div>
+            <p className="small muted">
+              Además de la contraseña, te enviamos un código de 6 dígitos por correo con Resend.
+              Sin clave de Resend, el código se muestra en la pantalla de acceso en modo demo.
+            </p>
+            <form action={toggleTwoFactorAction} className="twofa-row">
+              <span className={`badge ${user.twoFactorEnabled ? "badge-verified" : "badge-soft"}`}>
+                {user.twoFactorEnabled ? "Activa" : "Inactiva"}
+              </span>
+              <input type="hidden" name="enabled" value={user.twoFactorEnabled ? "0" : "1"} />
+              <button
+                type="submit"
+                className={`btn btn-sm ${user.twoFactorEnabled ? "btn-outline" : "btn-primary"}`}
+              >
+                {user.twoFactorEnabled ? "Desactivar" : "Activar"}
+              </button>
+            </form>
           </section>
 
           <section className="panel">

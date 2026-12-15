@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight as Arrow } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
+import { GoogleButton } from "@/components/google-button";
 import { registerAction } from "@/app/actions/auth";
+import { googleEnabled } from "@/lib/google";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +13,18 @@ export default async function RegisterPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const params = await searchParams;
+  const google = googleEnabled();
   return (
     <AuthShell title="Cinco minutos y un salto." subtitle="Crear cuenta">
       {params.error && <div className="form-error">{params.error}</div>}
+      {google && (
+        <>
+          <GoogleButton label="Registrarme con Google" />
+          <div className="auth-divider">
+            <span>o con tu correo</span>
+          </div>
+        </>
+      )}
       <form action={registerAction} className="form-grid">
         <label className="field">
           <span>Nombre y apellidos</span>

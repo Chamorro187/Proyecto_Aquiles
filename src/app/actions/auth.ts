@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode, siteUrl } from "@/lib/env";
 import { readDb, updateDb } from "@/lib/demo-store";
 import { clearDemoSession, setDemoSession } from "@/lib/demo-session";
+import { deliverLoginCode } from "@/lib/email";
+import { issueChallenge, setDemoCode } from "@/lib/two-factor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
@@ -38,6 +40,17 @@ export async function loginAction(formData: FormData): Promise<void> {
     }
     if (user.suspended) {
       redirect("/suspendido");
+    }
+    if (user.twoFactorEnabled) {
+      const { code } = await issueChallenge({
+        uid: user.id,
+        email: user.email,
+        name: user.fullName,
+        next,
+      });
+      const delivery = await deliverLoginCode(user.email, user.fullName, code);
+      await setDemoCode(delivery.delivered ? null : code);
+      redirect("/acceder/codigo");
     }
     await setDemoSession(user.id);
     redirect(next);

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight, LockKeyhole } from "lucide-react";
 import { AuthShell } from "@/components/auth-shell";
+import { GoogleButton } from "@/components/google-button";
 import { loginAction } from "@/app/actions/auth";
 import { demoCredentials } from "@/lib/seed";
 import { isDemoMode } from "@/lib/env";
+import { googleEnabled } from "@/lib/google";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export default async function LoginPage({
   const params = await searchParams;
   const next = params.next && params.next.startsWith("/") ? params.next : "/app";
   const demo = isDemoMode();
+  const google = googleEnabled();
 
   return (
     <AuthShell title="Vuelve a tu salto." subtitle="Acceso">
@@ -26,6 +29,15 @@ export default async function LoginPage({
       )}
       {params.mensaje === "demo-reiniciado" && (
         <div className="form-ok">Los datos de demostración se han restaurado.</div>
+      )}
+
+      {google && (
+        <>
+          <GoogleButton />
+          <div className="auth-divider">
+            <span>o con tu correo</span>
+          </div>
+        </>
       )}
 
       <form action={loginAction} className="form-grid">

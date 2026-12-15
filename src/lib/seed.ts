@@ -52,6 +52,7 @@ const profiles: Profile[] = [
     goal: "Llegar a 60 cm con carrerilla",
     proUntil: future(22),
     suspended: false,
+    twoFactorEnabled: true,
     createdAt: iso(96),
   },
   {

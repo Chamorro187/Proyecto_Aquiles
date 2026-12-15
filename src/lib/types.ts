@@ -17,6 +17,7 @@ export type Profile = {
   goal: string | null;
   proUntil: string | null;
   suspended: boolean;
+  twoFactorEnabled?: boolean;
   createdAt: string;
 };
 

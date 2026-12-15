@@ -8120,3 +8120,121 @@ main {
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+
+/* ============================================================
+   Acceso con Google y verificaci�n en dos pasos
+   ============================================================ */
+
+.btn-google {
+  --btn-bg: #ffffff;
+  --btn-ink: #1f1f1f;
+  --btn-border: #d9d5c8;
+  background: #ffffff;
+  color: #1f1f1f;
+  box-shadow: 0 1px 0 rgba(22, 21, 16, 0.08);
+}
+
+.btn-google:hover {
+  background: #f4f1e8;
+  border-color: #b9b4a6;
+}
+
+[data-theme="dark"] .btn-google {
+  --btn-bg: #f4f0e6;
+  --btn-ink: #161510;
+  --btn-border: #f4f0e6;
+  background: #f4f0e6;
+  color: #161510;
+}
+
+[data-theme="dark"] .btn-google:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--ink-3);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.code-lede {
+  margin-bottom: 20px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.code-lede b {
+  color: var(--ink);
+}
+
+.demo-code {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px dashed var(--accent);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft, var(--surface-2));
+}
+
+.demo-code span {
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.demo-code strong {
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+}
+
+.demo-code small {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.code-input {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 1.5rem;
+  letter-spacing: 0.42em;
+  text-align: center;
+  font-weight: 700;
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.twofa-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}

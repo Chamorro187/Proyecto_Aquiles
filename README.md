@@ -23,6 +23,8 @@ La demo pública arranca sin Supabase ni Stripe. Los datos viven en memoria por 
 - **Panel de entrenador** con agenda, ingresos, sesiones por cerrar y valoraciones.
 - **Administración** de usuarios y roles, certificaciones, pedidos, reembolsos y moderación de reseñas.
 - **Stripe** para sesiones y pase Pro de 30 días. Sin claves, la pasarela se simula.
+- **Verificación en dos pasos** con código de 6 dígitos por correo vía Resend. En demo sin clave, el código se muestra en pantalla.
+- **Inicio de sesión con Google** (OAuth 2.0) además de correo y contraseña.
 - **Modo claro y oscuro**, interfaz en español y diseño adaptable.
 
 ---
@@ -69,6 +71,14 @@ STRIPE_WEBHOOK_SECRET=
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 
+RESEND_API_KEY=
+RESEND_FROM=Aquiles <onboarding@resend.dev>
+TWO_FACTOR_SECRET=
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 AQUILES_DEMO=0
 ```
@@ -78,6 +88,8 @@ AQUILES_DEMO=0
 - `SUPABASE_SERVICE_ROLE_KEY` solo se usa en el servidor. No la expongas con prefijo `NEXT_PUBLIC_`.
 - `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/demo`.
 - `OPENAI_API_KEY` es opcional. Sin clave, el análisis usa el motor local determinista.
+- `RESEND_API_KEY` activa el envío real de códigos de verificación. Sin ella, el código se muestra en la pantalla de acceso en modo demo.
+- `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` activan el botón de Google. Sin ambos, el botón no aparece.
 
 ---
 
@@ -185,6 +197,42 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 ```
 
 El flujo crea un pedido en la base, abre Checkout y marca el pedido y la reserva como pagados cuando llega el webhook. Los reembolsos desde administración usan el `payment_intent` guardado.
+
+---
+
+## Verificación en dos pasos (Resend)
+
+La cuenta demo `jugador@aquiles.app` tiene la verificación activada. El resto de cuentas puede activarla o desactivarla en **Ajustes → Seguridad → Verificación en dos pasos**.
+
+- Tras comprobar correo y contraseña se genera un código de 6 dígitos válido 10 minutos, con un máximo de 5 intentos.
+- El código se guarda hasheado en una cookie firmada; el reto vive en el servidor sin base de datos.
+- Con `RESEND_API_KEY`, el código se envía por correo con `RESEND_FROM`. Sin clave, o si el envío falla en modo demo, el código aparece en la propia pantalla de verificación.
+- Con el remitente de pruebas `onboarding@resend.dev`, Resend solo entrega al correo propietario de la cuenta. Para enviar a cualquier destinatario, verifica un dominio en Resend y usa un remitente de ese dominio.
+- `TWO_FACTOR_SECRET` firma las cookies del reto. Si no se define, se usa `DEMO_COOKIE_SECRET` o un secreto local de desarrollo.
+
+Pasos en Resend:
+
+1. Crear cuenta en [resend.com](https://resend.com).
+2. **API Keys → Create API Key**, copiar la clave `re_...` a `RESEND_API_KEY`.
+3. Opcional: **Domains → Add Domain**, configurar los registros DNS y usar `Aquiles <hola@tudominio>` en `RESEND_FROM`.
+
+---
+
+## Inicio de sesión con Google
+
+El botón de Google aparece en `/acceder` y `/registro` cuando están definidas `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+
+1. Entrar en [console.cloud.google.com](https://console.cloud.google.com) con la cuenta de Google.
+2. Crear un proyecto nuevo, por ejemplo `Aquiles`.
+3. **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo **Externo**, nombre de la app `Aquiles`, correo de soporte y correo del desarrollador. Guardar.
+4. **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
+5. En **URIs de redireccionamiento autorizados** añadir:
+   - `http://localhost:3000/api/auth/google/callback`
+   - `https://aquiles-eight.vercel.app/api/auth/google/callback`
+6. Copiar el cliente ID y el secreto a `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+7. Mientras la pantalla de consentimiento esté en estado **Prueba**, añadir el correo que vaya a iniciar sesión en **Usuarios de prueba**.
+
+Flujo: `/api/auth/google` redirige a Google con `state` firmado en cookie; `/api/auth/google/callback` canjea el código, valida el `id_token` contra Google (audiencia, caducidad y correo verificado) y crea la sesión. En modo demo crea o reutiliza el jugador en la base local; con Supabase usa `signInWithIdToken`, por lo que el proveedor Google debe estar habilitado en Supabase con el mismo cliente.
 
 ---
 
