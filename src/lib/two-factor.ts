@@ -15,6 +15,8 @@ export type TwoFactorChallenge = {
   codeHash: string;
   exp: number;
   attempts: number;
+  /** Token de refresco de Supabase para abrir la sesión cuando se confirma el código. */
+  refreshToken?: string;
 };
 
 export type ChallengeInput = {
@@ -22,6 +24,7 @@ export type ChallengeInput = {
   email: string;
   name: string;
   next: string;
+  refreshToken?: string;
 };
 
 function secret(): string {
@@ -66,7 +69,8 @@ function decode(value: string | undefined): TwoFactorChallenge | null {
       typeof parsed?.next !== "string" ||
       typeof parsed?.codeHash !== "string" ||
       typeof parsed?.exp !== "number" ||
-      typeof parsed?.attempts !== "number"
+      typeof parsed?.attempts !== "number" ||
+      (parsed?.refreshToken !== undefined && typeof parsed?.refreshToken !== "string")
     ) {
       return null;
     }
@@ -101,6 +105,7 @@ export async function issueChallenge(input: ChallengeInput): Promise<{ code: str
     codeHash: hash(input.uid, code),
     exp: Date.now() + MAX_AGE * 1000,
     attempts: 0,
+    ...(input.refreshToken ? { refreshToken: input.refreshToken } : {}),
   };
   await save(challenge);
   return { code };

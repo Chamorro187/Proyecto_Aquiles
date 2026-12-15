@@ -8,8 +8,9 @@ import { readDb, updateDb } from "@/lib/demo-store";
 import { clearDemoSession, setDemoSession } from "@/lib/demo-session";
 import { recordLogin } from "@/lib/activity";
 import { deliverLoginCode } from "@/lib/email";
-import { issueChallenge, setDemoCode } from "@/lib/two-factor";
+import { clearChallenge, issueChallenge, setDemoCode } from "@/lib/two-factor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Profile } from "@/lib/types";
 
 function safeNext(value: FormDataEntryValue | null): string {
@@ -59,11 +60,71 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirect(next);
   }
 
+  // Comprueba las credenciales contra Supabase Auth sin abrir sesión todavía:
+  // si la cuenta tiene verificación en dos pasos, la sesión se abre al validar el código.
+  const authUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const tokenResponse = await fetch(`${authUrl}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: {
+      apikey: anonKey ?? "",
+      Authorization: `Bearer ${anonKey ?? ""}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+    cache: "no-store",
+  });
+  if (!tokenResponse.ok) {
+    const message =
+      tokenResponse.status === 429
+        ? "Demasiados intentos. Espera un momento antes de volver a probar"
+        : "Correo o contraseña incorrectos";
+    redirect(`/acceder?error=${encodeURIComponent(message)}&next=${encodeURIComponent(next)}`);
+  }
+  const session = (await tokenResponse.json()) as {
+    access_token: string;
+    refresh_token: string;
+    user: { id: string; email?: string };
+  };
+
+  const admin = createSupabaseAdminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("email, full_name, suspended, two_factor_enabled")
+    .eq("id", session.user.id)
+    .maybeSingle();
+  if (profile?.suspended) {
+    redirect("/suspendido");
+  }
+  if (profile?.two_factor_enabled) {
+    const accountEmail = (profile.email as string | null) || session.user.email || email;
+    const name = (profile.full_name as string | null) || accountEmail.split("@")[0];
+    const { code } = await issueChallenge({
+      uid: session.user.id,
+      email: accountEmail,
+      name,
+      next,
+      refreshToken: session.refresh_token,
+    });
+    const delivery = await deliverLoginCode(accountEmail, name, code);
+    if (!delivery.delivered) {
+      await clearChallenge();
+      redirect(
+        `/acceder?error=${encodeURIComponent("No se pudo enviar el código de verificación. Inténtalo de nuevo")}&next=${encodeURIComponent(next)}`,
+      );
+    }
+    redirect("/acceder/codigo");
+  }
+
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.setSession({
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+  });
   if (error) {
     redirect(`/acceder?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
   }
+  await recordLogin(session.user.id, "password");
   redirect(next);
 }
 
@@ -114,22 +175,28 @@ export async function registerAction(formData: FormData): Promise<void> {
     redirect("/app?bienvenida=1");
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signUp({
+  // El alta se hace desde el servidor con el correo ya confirmado y el rol
+  // siempre queda en 'player' por defecto (trigger handle_new_user).
+  const admin = createSupabaseAdminClient();
+  const { data: created, error } = await admin.auth.admin.createUser({
     email,
     password,
-    options: {
-      emailRedirectTo: `${siteUrl()}/auth/callback?next=/app`,
-      data: { full_name: fullName },
-    },
+    email_confirm: true,
+    user_metadata: { full_name: fullName },
   });
-  if (error) {
-    redirect(`/registro?error=${encodeURIComponent(error.message)}`);
+  if (error || !created.user) {
+    const already = /already|registered|exists/i.test(error?.message ?? "");
+    redirect(
+      `/registro?error=${encodeURIComponent(already ? "Ese correo ya tiene cuenta" : (error?.message ?? "No se pudo crear la cuenta"))}`,
+    );
   }
-  if (data.session) {
-    redirect("/app?bienvenida=1");
+  const supabase = await createSupabaseServerClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  if (signInError) {
+    redirect(`/acceder?error=${encodeURIComponent(signInError.message)}`);
   }
-  redirect("/acceder?mensaje=revisa-correo");
+  await recordLogin(created.user.id, "registro");
+  redirect("/app?bienvenida=1");
 }
 
 export async function logoutAction(): Promise<void> {

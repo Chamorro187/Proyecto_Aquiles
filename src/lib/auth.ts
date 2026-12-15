@@ -5,7 +5,7 @@ import { readDb } from "./demo-store";
 import { getDemoSessionId } from "./demo-session";
 import { touchPresence } from "./activity";
 import { createSupabaseServerClient } from "./supabase/server";
-import type { Profile } from "./types";
+import type { LoginMethod, Profile } from "./types";
 
 type SupabaseProfileRow = {
   id: string;
@@ -18,6 +18,11 @@ type SupabaseProfileRow = {
   goal: string | null;
   pro_until: string | null;
   suspended: boolean;
+  two_factor_enabled?: boolean | null;
+  last_login_at?: string | null;
+  last_seen_at?: string | null;
+  login_count?: number | null;
+  last_auth_method?: LoginMethod | null;
   created_at: string;
 };
 
@@ -33,6 +38,11 @@ export function mapProfile(row: SupabaseProfileRow): Profile {
     goal: row.goal,
     proUntil: row.pro_until,
     suspended: row.suspended,
+    twoFactorEnabled: Boolean(row.two_factor_enabled),
+    lastLoginAt: row.last_login_at ?? null,
+    lastSeenAt: row.last_seen_at ?? null,
+    loginCount: row.login_count ?? 0,
+    lastAuthMethod: row.last_auth_method ?? null,
     createdAt: row.created_at,
   };
 }
@@ -56,7 +66,11 @@ export async function getCurrentUser(): Promise<Profile | null> {
   if (!user) return null;
 
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if (data) return mapProfile(data as SupabaseProfileRow);
+  if (data) {
+    const profile = mapProfile(data as SupabaseProfileRow);
+    await touchPresence(profile.id, profile.lastSeenAt);
+    return profile;
+  }
 
   return {
     id: user.id,
@@ -72,6 +86,11 @@ export async function getCurrentUser(): Promise<Profile | null> {
     goal: null,
     proUntil: null,
     suspended: false,
+    twoFactorEnabled: false,
+    lastLoginAt: null,
+    lastSeenAt: null,
+    loginCount: 0,
+    lastAuthMethod: null,
     createdAt: user.created_at,
   };
 }

@@ -1033,11 +1033,27 @@ export async function getAdminStats(): Promise<AdminStats> {
 }
 
 export async function listLoginEvents(limit = 60): Promise<LoginEvent[]> {
-  if (!isDemoMode()) return [];
-  const db = await readDb();
-  return [...(db.loginEvents ?? [])]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, limit);
+  if (isDemoMode()) {
+    const db = await readDb();
+    return [...(db.loginEvents ?? [])]
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, limit);
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("login_events")
+    .select("*")
+    .order("at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    userId: row.user_id ?? "",
+    email: row.email ?? "",
+    fullName: row.full_name ?? "Atleta",
+    method: row.method as LoginEvent["method"],
+    at: row.at,
+  }));
 }
 
 export async function listAllUsers(): Promise<Profile[]> {
@@ -1061,6 +1077,11 @@ export async function listAllUsers(): Promise<Profile[]> {
     goal: row.goal,
     proUntil: row.pro_until,
     suspended: row.suspended,
+    twoFactorEnabled: Boolean(row.two_factor_enabled),
+    lastLoginAt: row.last_login_at ?? null,
+    lastSeenAt: row.last_seen_at ?? null,
+    loginCount: row.login_count ?? 0,
+    lastAuthMethod: row.last_auth_method ?? null,
     createdAt: row.created_at,
   }));
 }

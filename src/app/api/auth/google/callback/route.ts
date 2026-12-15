@@ -6,6 +6,7 @@ import { setDemoSession } from "@/lib/demo-session";
 import { recordLogin } from "@/lib/activity";
 import { exchangeGoogleCode, verifyGoogleIdToken } from "@/lib/google";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -81,13 +82,27 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithIdToken({
+  const { data: signedIn, error } = await supabase.auth.signInWithIdToken({
     provider: "google",
     token: exchanged.tokens.idToken,
   });
-  if (error) return fail(`Google: ${error.message}`);
+  if (error || !signedIn.user) return fail(`Google: ${error?.message ?? "No se pudo iniciar sesión"}`);
 
-  const response = NextResponse.redirect(new URL("/app", origin));
+  const admin = createSupabaseAdminClient();
+  const { data: account } = await admin
+    .from("profiles")
+    .select("suspended")
+    .eq("id", signedIn.user.id)
+    .maybeSingle();
+  if (account?.suspended) {
+    await supabase.auth.signOut();
+    const response = NextResponse.redirect(new URL("/suspendido", origin));
+    response.cookies.delete("aq_google_state");
+    return response;
+  }
+
+  await recordLogin(signedIn.user.id, "google");
+  const response = NextResponse.redirect(new URL("/app?bienvenida=1", origin));
   response.cookies.delete("aq_google_state");
   return response;
 }

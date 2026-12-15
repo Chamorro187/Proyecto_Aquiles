@@ -6,9 +6,10 @@ Aplicación web para medir el salto vertical, entender la técnica con análisis
 
 Next.js 15 · React 19 · TypeScript · Supabase · Stripe.
 
-**Demo en vivo:** https://aquiles-eight.vercel.app
+**Web en producción:** https://aquiles-eight.vercel.app (Supabase real, proyecto `aquiles`).
+**Repositorio:** https://github.com/Chamorro187/Proyecto_Aquiles
 
-La demo pública arranca sin Supabase ni Stripe. Los datos viven en memoria por instancia y pueden reiniciarse.
+Sin variables de entorno, la app arranca en modo demo y los datos viven en `.data/demo-db.json`.
 
 ---
 
@@ -110,7 +111,9 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-O pega el contenido de `supabase/migrations/0001_init.sql` en el SQL Editor y ejecútalo.
+O pega en el SQL Editor, en este orden, el contenido de `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_activity.sql` y `supabase/migrations/0003_grants.sql`.
+
+La migración `0003_grants.sql` concede permisos de tabla a `anon`, `authenticated` y `service_role`. Sin ella, las consultas fallan con `permission denied for table ...`.
 
 Después carga el catálogo:
 
@@ -128,6 +131,8 @@ La migración crea:
 - Función `consume_ai_quota()` con cuota atómica de 3 análisis al mes.
 - Políticas RLS por usuario, entrenador y administrador.
 - Bucket privado `jumps` con políticas por carpeta de usuario.
+- Actividad y 2FA (`0002_activity.sql`): columnas `two_factor_enabled`, `last_login_at`, `last_seen_at`, `login_count` y `last_auth_method` en `profiles`, tabla `login_events` y funciones `record_login()` y `touch_presence()`.
+- Permisos de tabla (`0003_grants.sql`) para los roles de Supabase.
 
 ### 3. Autenticación
 
@@ -210,6 +215,7 @@ La cuenta demo `jugador@aquiles.app` tiene la verificación activada. El resto d
 - El código se guarda hasheado en una cookie firmada; el reto vive en el servidor sin base de datos.
 - Con `RESEND_API_KEY`, el código se envía por correo con `RESEND_FROM`. Sin clave, o si el envío falla en modo demo, el código aparece en la propia pantalla de verificación.
 - Con el remitente de pruebas `onboarding@resend.dev`, Resend solo entrega al correo propietario de la cuenta. Para enviar a cualquier destinatario, verifica un dominio en Resend y usa un remitente de ese dominio.
+- Resend rechaza los dominios públicos gratuitos (por ejemplo `aquiles.dpdns.org`): «We don't allow free public domains». Para correo a cualquier destinatario hace falta un dominio propio o un proveedor que acepte el subdominio.
 - `TWO_FACTOR_SECRET` firma las cookies del reto. Si no se define, se usa `DEMO_COOKIE_SECRET` o un secreto local de desarrollo.
 
 Pasos en Resend:
@@ -270,6 +276,8 @@ src/
     types.ts             Tipos del dominio
 supabase/
   migrations/0001_init.sql
+  migrations/0002_activity.sql
+  migrations/0003_grants.sql
   seed.sql
   promote_admin.sql
 ```
@@ -297,13 +305,55 @@ node scripts/generate-seed-sql.js
 
 ## Despliegue en Vercel
 
-1. Importa el repositorio.
-2. Framework: Next.js. Build: `npm run build`.
-3. Añade las variables de entorno de `.env.local` al proyecto.
-4. Configura `NEXT_PUBLIC_SITE_URL` con el dominio final.
-5. Añade el dominio a las redirect URLs de Supabase y al webhook de Stripe.
+El proyecto es `aquiles`, dentro del equipo `Aquiles` (cuenta `chamorrojuanpablo187-7456`), y publica en https://aquiles-eight.vercel.app. El código está en `Chamorro187/Proyecto_Aquiles`.
+
+1. Framework: Next.js. Build: `npm run build`.
+2. Variables de entorno del proyecto en Vercel (producción): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM`, `TWO_FACTOR_SECRET`, `NEXT_PUBLIC_SITE_URL=https://aquiles-eight.vercel.app` y `AQUILES_DEMO=0`. Opcionales: Stripe, OpenAI y Google.
+3. `NEXT_PUBLIC_SITE_URL` debe ser la URL pública final; Supabase debe tenerla en Redirect URLs.
+4. Para publicar un cambio: `npx vercel --prod` desde la carpeta del proyecto, o `git push` si el proyecto está conectado al repositorio en Vercel (Project Settings → Git).
 
 La app usa el runtime de Node para las rutas de Stripe. El middleware refresca la sesión de Supabase en cada petición.
+
+---
+
+## Editar desde tu ordenador
+
+Requisitos: Node 20+, Git y OpenCode.
+
+```bash
+git clone https://github.com/Chamorro187/Proyecto_Aquiles.git
+cd Proyecto_Aquiles
+npm install
+```
+
+Crea `.env.local` en la raíz con las variables de `.env.example` y los valores reales (está en `.gitignore` y no se sube al repositorio público). Para desarrollo local:
+
+```ini
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+AQUILES_DEMO=0
+```
+
+Arranca y edita:
+
+```bash
+npm run dev          # http://localhost:3000
+npm run typecheck    # antes de guardar cambios
+```
+
+Abre la carpeta del proyecto con OpenCode y pide los cambios. Flujo de publicación:
+
+```bash
+git add -A
+git commit -m "Descripción del cambio"
+git push origin main
+npx vercel --prod
+```
+
+En un clon nuevo, `origin` es `https://github.com/Chamorro187/Proyecto_Aquiles.git`. En la copia local de este ordenador (`aquiles-repo`), ese mismo remoto se llama `cuenta` y `origin` apunta al repositorio original de `Dayron2701`; allí se publica con `git push cuenta main`. Las variables de producción de Vercel se gestionan con `npx vercel env ls` / `npx vercel env add`.
+
+### Gestión desde el navegador
+
+La administración funciona desde cualquier navegador en `/acceder` con la cuenta admin y el código de 6 dígitos que llega al correo. Desde `/app/admin` se gestionan usuarios y roles (incluido ascender a administrador), certificaciones de entrenadores, pedidos, reseñas, accesos y presencia en línea. El texto y el diseño de la web se cambian en el código (`src/app/`, `src/components/`).
 
 ---
 
