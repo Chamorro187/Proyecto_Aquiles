@@ -15,6 +15,15 @@ import {
 } from "@/lib/data";
 import { isDemoMode, stripeEnabled } from "@/lib/env";
 
+// En demo no se pasa por la ruta de API: el POST del formulario de pago
+// acabaría en /api/stripe/checkout (solo GET) y devolvería 405.
+function checkoutPath(orderId: string): string {
+  if (isDemoMode() || !stripeEnabled()) {
+    return `/pago/demo?order=${orderId}`;
+  }
+  return `/api/stripe/checkout?order=${orderId}`;
+}
+
 export async function createBookingAction(formData: FormData): Promise<void> {
   const user = await requireUser("/app/entrenadores");
   const trainerId = String(formData.get("trainerId") ?? "");
@@ -32,7 +41,7 @@ export async function createBookingAction(formData: FormData): Promise<void> {
 
   const booking = await createBooking(user, trainer, when.toISOString(), notes);
   const order = await createOrder(user, "booking", trainer.priceCents, booking.id);
-  redirect(`/api/stripe/checkout?order=${order.id}`);
+  redirect(checkoutPath(order.id));
 }
 
 export async function startBookingPaymentAction(formData: FormData): Promise<void> {
@@ -46,13 +55,13 @@ export async function startBookingPaymentAction(formData: FormData): Promise<voi
     redirect("/app/reservas");
   }
   const order = await createOrder(user, "booking", booking.amountCents, booking.id);
-  redirect(`/api/stripe/checkout?order=${order.id}`);
+  redirect(checkoutPath(order.id));
 }
 
 export async function startProAction(): Promise<void> {
   const user = await requireUser("/precios");
   const order = await createOrder(user, "pro", 990);
-  redirect(`/api/stripe/checkout?order=${order.id}`);
+  redirect(checkoutPath(order.id));
 }
 
 export async function demoPayAction(formData: FormData): Promise<void> {

@@ -71,10 +71,10 @@ export default async function SessionPage({
       <header className="session-head">
         <div className="session-head-main">
           <p className="eyebrow">{dateLong(jump.measuredAt)}</p>
-          <div className="session-height">
+          <h1 className="session-height">
             <span>{number(jump.heightCm, 1)}</span>
             <small>cm</small>
-          </div>
+          </h1>
           <div className="session-meta">
             <span>
               <Ruler size={14} /> {modalityLabel(jump.modality)}
