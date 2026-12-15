@@ -4,6 +4,10 @@ Aplicación web para medir el salto vertical, entender la técnica con análisis
 
 Next.js 15 · React 19 · TypeScript · Supabase · Stripe.
 
+**Demo en vivo:** https://aquiles-eight.vercel.app
+
+La demo pública arranca sin Supabase ni Stripe. Los datos viven en memoria por instancia y pueden reiniciarse.
+
 ---
 
 ## Qué incluye

@@ -5,11 +5,17 @@ import path from "node:path";
 import type { DemoDB } from "./types";
 import { createSeedDb } from "./seed";
 
-const FILE = process.env.DEMO_DB_PATH ?? path.join(process.cwd(), ".data", "demo-db.json");
+const SERVERLESS = Boolean(process.env.VERCEL);
+// En Vercel el directorio del proyecto es de solo lectura; /tmp sí se puede
+// escribir y sobrevive mientras viva la instancia.
+const FILE =
+  process.env.DEMO_DB_PATH ??
+  path.join(SERVERLESS ? "/tmp" : process.cwd(), ".data", "demo-db.json");
 
 let cache: DemoDB | null = null;
 let loadPromise: Promise<DemoDB> | null = null;
 let queue: Promise<unknown> = Promise.resolve();
+let canPersist = true;
 
 async function init(): Promise<DemoDB> {
   try {
@@ -33,10 +39,16 @@ async function load(): Promise<DemoDB> {
 }
 
 async function persist(db: DemoDB): Promise<void> {
-  await fs.mkdir(path.dirname(FILE), { recursive: true });
-  const tmp = `${FILE}.${process.pid}.${randomUUID()}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
-  await fs.rename(tmp, FILE);
+  if (!canPersist) return;
+  try {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const tmp = `${FILE}.${process.pid}.${randomUUID()}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
+    await fs.rename(tmp, FILE);
+  } catch {
+    // Sin disco escribible la demo sigue en memoria; se pierde al reiniciar.
+    canPersist = false;
+  }
 }
 
 /** Devuelve una copia para que nadie mute el estado fuera de updateDb. */
