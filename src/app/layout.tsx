@@ -18,16 +18,16 @@ const display = Archivo_Black({
 
 export const metadata: Metadata = {
   title: {
-    default: "Aquiles · Mide tu salto. Corrige tu técnica.",
+    default: "Aquiles · No hay techo. Solo récords.",
     template: "%s · Aquiles",
   },
   description:
-    "Plataforma de medición de salto vertical, análisis técnico y entrenadores certificados por federación. Mide en centímetros, entiende el vídeo y entrena con criterio.",
+    "No hay techo. Solo récords. Plataforma de medición de salto vertical, análisis técnico y entrenadores certificados por federación. Mide en centímetros, entiende el vídeo y entrena con criterio.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   openGraph: {
-    title: "Aquiles · Mide tu salto",
+    title: "Aquiles · No hay techo. Solo récords.",
     description:
-      "Medición de salto vertical, análisis con IA y entrenadores certificados. Todo en un mismo sitio.",
+      "Medición de salto vertical, análisis con IA y entrenadores certificados. No hay techo. Solo récords.",
     type: "website",
     locale: "es_ES",
   },

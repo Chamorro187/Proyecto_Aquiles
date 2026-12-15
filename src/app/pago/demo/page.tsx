@@ -41,7 +41,7 @@ export default async function DemoPaymentPage({
       <main className="pay-card">
         <div className="pay-card-head">
           <span className="pay-logo" aria-hidden="true">
-            <img src="/aquiles-logo.svg" alt="" width={46} height={46} />
+            <img src="/aquiles-logo.png" alt="" width={46} height={43} />
           </span>
           <div>
             <p className="eyebrow">Aquiles · pasarela simulada</p>

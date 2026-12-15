@@ -7,6 +7,7 @@ export function SiteFooter() {
       <div className="footer-top">
         <div className="footer-brand">
           <Wordmark />
+          <p className="footer-slogan">No hay techo. Solo récords.</p>
           <p>
             Medición objetiva, técnica corregida y entrenadores con certificación federativa. Sin
             humo.

@@ -4777,10 +4777,10 @@ main {
    ============================================================ */
 
 .brand-mark {
-  width: 38px;
+  width: 40px;
   height: 38px;
   background: transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   overflow: hidden;
 }
 
@@ -8109,4 +8109,40 @@ main {
   width: 2px;
   height: 12px;
   background: var(--ink);
+}
+
+/* ============================================================
+   Lema de marca
+   ============================================================ */
+
+.hero-slogan {
+  margin-top: 20px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.hero-slogan span {
+  color: var(--accent);
+}
+
+.footer-brand .footer-slogan {
+  margin-top: 13px;
+  margin-bottom: -4px;
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .hero-slogan {
+    margin-top: 16px;
+    font-size: 1rem;
+  }
 }

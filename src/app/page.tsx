@@ -70,6 +70,9 @@ export default async function HomePage() {
                 <br />
                 alto<span className="hero-period">.</span>
               </h1>
+              <p className="hero-slogan">
+                No hay techo. <span>Solo récords.</span>
+              </p>
               <p className="hero-lede">
                 Mide tu salto en centímetros, entiende qué falla en el vídeo y trabaja con un
                 entrenador con certificación federativa. Sin cábalas y sin planes de fotocopia.

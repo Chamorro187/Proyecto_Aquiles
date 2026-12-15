@@ -1,5 +1,7 @@
 # Aquiles
 
+**No hay techo. Solo récords.**
+
 Aplicación web para medir el salto vertical, entender la técnica con análisis asistido, seguir un plan de entrenamiento y contratar sesiones con entrenadores certificados.
 
 Next.js 15 · React 19 · TypeScript · Supabase · Stripe.

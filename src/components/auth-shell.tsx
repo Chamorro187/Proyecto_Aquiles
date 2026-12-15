@@ -21,9 +21,10 @@ export function AuthShell({
         </div>
         <div className="auth-aside-copy">
           <p className="eyebrow">Aquiles</p>
-          <h1>El salto se mide. La mejora se programa.</h1>
+          <h1>No hay techo. Solo récords.</h1>
           <p>
-            Un sitio para saber cuánto saltas, por qué no saltas más y con quién corregirlo.
+            El salto se mide. La mejora se programa. Un sitio para saber cuánto saltas, por qué no
+            saltas más y con quién corregirlo.
           </p>
         </div>
         <div className="auth-ruler" aria-hidden="true">
