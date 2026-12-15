@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { isDemoMode } from "./env";
 import { readDb } from "./demo-store";
 import { getDemoSessionId } from "./demo-session";
+import { touchPresence } from "./activity";
 import { createSupabaseServerClient } from "./supabase/server";
 import type { Profile } from "./types";
 
@@ -43,6 +44,7 @@ export async function getCurrentUser(): Promise<Profile | null> {
     const db = await readDb();
     const user = db.users.find((item) => item.id === id);
     if (!user) return null;
+    await touchPresence(user.id, user.lastSeenAt);
     const { password: _password, ...profile } = user;
     return profile;
   }

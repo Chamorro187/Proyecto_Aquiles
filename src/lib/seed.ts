@@ -3,6 +3,7 @@ import type {
   DemoDB,
   JumpSession,
   Lesson,
+  LoginEvent,
   Order,
   Plan,
   Profile,
@@ -26,6 +27,7 @@ const TRAINER_USER_ID = "c0000000-0000-4000-8000-000000000003";
 const LUCIA_ID = "d0000000-0000-4000-8000-000000000004";
 const HUGO_ID = "e0000000-0000-4000-8000-000000000005";
 const CARMEN_ID = "f0000000-0000-4000-8000-000000000006";
+const CHAMORRO_ID = "a1000000-0000-4000-8000-000000000007";
 
 const profiles: Profile[] = [
   {
@@ -39,7 +41,24 @@ const profiles: Profile[] = [
     goal: "Operar la plataforma",
     proUntil: null,
     suspended: false,
+    lastLoginAt: iso(5, 10),
+    lastSeenAt: iso(5, 10),
+    loginCount: 5,
+    lastAuthMethod: "password",
     createdAt: iso(120),
+  },
+  {
+    id: CHAMORRO_ID,
+    email: "chamorrojuanpablo187@gmail.com",
+    fullName: "Juan Pablo Chamorro",
+    role: "admin",
+    avatarUrl: null,
+    heightCm: null,
+    level: "Principiante",
+    goal: "Administrar la plataforma",
+    proUntil: null,
+    suspended: false,
+    createdAt: iso(45),
   },
   {
     id: PLAYER_ID,
@@ -53,6 +72,10 @@ const profiles: Profile[] = [
     proUntil: future(22),
     suspended: false,
     twoFactorEnabled: true,
+    lastLoginAt: iso(1, 20),
+    lastSeenAt: iso(1, 20),
+    loginCount: 18,
+    lastAuthMethod: "password",
     createdAt: iso(96),
   },
   {
@@ -66,6 +89,10 @@ const profiles: Profile[] = [
     goal: "Preparar saltadores",
     proUntil: future(12),
     suspended: false,
+    lastLoginAt: iso(2, 12),
+    lastSeenAt: iso(2, 12),
+    loginCount: 11,
+    lastAuthMethod: "password",
     createdAt: iso(110),
   },
   {
@@ -79,6 +106,10 @@ const profiles: Profile[] = [
     goal: "Primeros 40 cm",
     proUntil: null,
     suspended: false,
+    lastLoginAt: iso(2, 19),
+    lastSeenAt: iso(2, 19),
+    loginCount: 7,
+    lastAuthMethod: "password",
     createdAt: iso(64),
   },
   {
@@ -92,6 +123,10 @@ const profiles: Profile[] = [
     goal: "Salto con carrerilla de 65 cm",
     proUntil: future(40),
     suspended: false,
+    lastLoginAt: iso(3, 18),
+    lastSeenAt: iso(3, 18),
+    loginCount: 9,
+    lastAuthMethod: "google",
     createdAt: iso(58),
   },
   {
@@ -105,6 +140,10 @@ const profiles: Profile[] = [
     goal: "Volver tras esguince",
     proUntil: null,
     suspended: false,
+    lastLoginAt: iso(4, 17),
+    lastSeenAt: iso(4, 17),
+    loginCount: 4,
+    lastAuthMethod: "password",
     createdAt: iso(31),
   },
 ];
@@ -666,6 +705,57 @@ const analyses = [
   buildLocalAnalysis(jumps[10], profiles[1], { used: 0, limit: 3, remaining: 3, pro: true }),
 ];
 
+const loginEvents: LoginEvent[] = [
+  {
+    id: "le-0001",
+    userId: PLAYER_ID,
+    email: "jugador@aquiles.app",
+    fullName: "Dayron Rodríguez",
+    method: "password",
+    at: iso(1, 20),
+  },
+  {
+    id: "le-0002",
+    userId: LUCIA_ID,
+    email: "lucia@aquiles.app",
+    fullName: "Lucía Ferrer",
+    method: "password",
+    at: iso(2, 19),
+  },
+  {
+    id: "le-0003",
+    userId: TRAINER_USER_ID,
+    email: "entrenador@aquiles.app",
+    fullName: "Javier Cuevas",
+    method: "password",
+    at: iso(2, 12),
+  },
+  {
+    id: "le-0004",
+    userId: HUGO_ID,
+    email: "hugo@aquiles.app",
+    fullName: "Hugo Marín",
+    method: "google",
+    at: iso(3, 18),
+  },
+  {
+    id: "le-0005",
+    userId: CARMEN_ID,
+    email: "carmen@aquiles.app",
+    fullName: "Carmen Ortiz",
+    method: "password",
+    at: iso(4, 17),
+  },
+  {
+    id: "le-0006",
+    userId: ADMIN_ID,
+    email: "admin@aquiles.app",
+    fullName: "Marta Ibarra",
+    method: "password",
+    at: iso(5, 10),
+  },
+];
+
 const db: DemoDB = {
   users: profiles.map((p) => ({ ...p, password: "" })),
   trainers,
@@ -689,10 +779,12 @@ const db: DemoDB = {
     { userId: PLAYER_ID, planSlug: "carrerilla-8", week: 3, completedAt: iso(14) },
   ],
   aiUsage: [{ userId: PLAYER_ID, monthKey: monthKey(), used: 1 }],
+  loginEvents,
 };
 
 const passwords: Record<string, string> = {
   "admin@aquiles.app": "Admin123!",
+  "chamorrojuanpablo187@gmail.com": "AquilesAdmin2026!",
   "jugador@aquiles.app": "Jugador123!",
   "entrenador@aquiles.app": "Entrenador123!",
   "lucia@aquiles.app": "Demo123!",
@@ -712,10 +804,10 @@ export function createSeedDb(): DemoDB {
 }
 
 export function demoCredentials() {
+  // Las cuentas con rol admin no se anuncian en la web pública.
   return [
     { email: "jugador@aquiles.app", password: "Jugador123!", role: "Jugador" },
     { email: "entrenador@aquiles.app", password: "Entrenador123!", role: "Entrenador" },
-    { email: "admin@aquiles.app", password: "Admin123!", role: "Admin" },
   ] as const;
 }
 

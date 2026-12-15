@@ -20,7 +20,15 @@ let canPersist = true;
 async function init(): Promise<DemoDB> {
   try {
     const raw = await fs.readFile(FILE, "utf8");
-    cache = JSON.parse(raw) as DemoDB;
+    const parsed = JSON.parse(raw) as DemoDB;
+    parsed.loginEvents ??= [];
+    for (const user of parsed.users) {
+      user.loginCount ??= 0;
+      user.lastLoginAt ??= null;
+      user.lastSeenAt ??= null;
+      user.lastAuthMethod ??= null;
+    }
+    cache = parsed;
   } catch {
     cache = createSeedDb();
     await persist(cache);

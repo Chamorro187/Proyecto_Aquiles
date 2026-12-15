@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { isDemoMode, siteUrl } from "@/lib/env";
 import { readDb, updateDb } from "@/lib/demo-store";
 import { clearDemoSession, setDemoSession } from "@/lib/demo-session";
+import { recordLogin } from "@/lib/activity";
 import { deliverLoginCode } from "@/lib/email";
 import { issueChallenge, setDemoCode } from "@/lib/two-factor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -25,6 +26,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   const email = emailOf(formData.get("email"));
   const password = String(formData.get("password") ?? "");
   const next = safeNext(formData.get("next"));
+  const demoQuick = formData.get("demo") === "1";
 
   if (!email || !password) {
     redirect(`/acceder?error=Completa%20correo%20y%20contrase%C3%B1a&next=${encodeURIComponent(next)}`);
@@ -52,6 +54,7 @@ export async function loginAction(formData: FormData): Promise<void> {
       await setDemoCode(delivery.delivered ? null : code);
       redirect("/acceder/codigo");
     }
+    await recordLogin(user.id, demoQuick ? "demo" : "password");
     await setDemoSession(user.id);
     redirect(next);
   }
@@ -106,6 +109,7 @@ export async function registerAction(formData: FormData): Promise<void> {
     }).catch(() => {
       redirect("/registro?error=Ese%20correo%20ya%20tiene%20cuenta");
     });
+    await recordLogin(id, "registro");
     await setDemoSession(id);
     redirect("/app?bienvenida=1");
   }

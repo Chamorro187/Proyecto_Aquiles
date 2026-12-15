@@ -8122,7 +8122,7 @@ main {
 }
 
 /* ============================================================
-   Acceso con Google y verificaci�n en dos pasos
+   Acceso con Google y verificación en dos pasos
    ============================================================ */
 
 .btn-google {
@@ -8237,4 +8237,55 @@ main {
   justify-content: space-between;
   gap: 12px;
   margin-top: 14px;
+}
+
+/* ============================================================
+   Administración · accesos y presencia
+   ============================================================ */
+
+.admin-table {
+  min-width: 980px;
+}
+
+.access-cell {
+  display: grid;
+  gap: 2px;
+  min-width: 130px;
+}
+
+.access-online,
+.access-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.access-online {
+  color: var(--success);
+}
+
+.access-offline {
+  color: var(--ink-2);
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-2);
+  flex: 0 0 auto;
+}
+
+.access-online .online-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.access-foot {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
 }

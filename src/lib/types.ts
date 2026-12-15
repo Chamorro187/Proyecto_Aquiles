@@ -18,7 +18,22 @@ export type Profile = {
   proUntil: string | null;
   suspended: boolean;
   twoFactorEnabled?: boolean;
+  lastLoginAt?: string | null;
+  lastSeenAt?: string | null;
+  loginCount?: number;
+  lastAuthMethod?: LoginMethod | null;
   createdAt: string;
+};
+
+export type LoginMethod = "password" | "demo" | "google" | "registro";
+
+export type LoginEvent = {
+  id: string;
+  userId: string;
+  email: string;
+  fullName: string;
+  method: LoginMethod;
+  at: string;
 };
 
 export type Trainer = {
@@ -201,6 +216,7 @@ export type DemoDB = {
   lessonProgress: LessonProgress[];
   planProgress: PlanProgress[];
   aiUsage: AIUsageRow[];
+  loginEvents: LoginEvent[];
 };
 
 export type AdminStats = {

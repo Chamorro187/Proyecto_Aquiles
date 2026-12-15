@@ -6,11 +6,12 @@ import {
   ShieldCheck,
   UserCog,
   UserRound,
+  Wifi,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { listAllUsers } from "@/lib/data";
 import { adminSetRoleAction, adminSuspendUserAction } from "@/app/actions/admin";
-import { dateLong, initials, statusLabel } from "@/lib/format";
+import { dateLong, initials, loginMethodLabel, statusLabel, timeAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,10 @@ export default async function AdminUsersPage({
   const admin = await requireAdmin();
   const params = await searchParams;
   const users = await listAllUsers();
+  const onlineSince = Date.now() - 5 * 60_000;
+  const onlineCount = users.filter(
+    (user) => user.lastSeenAt && new Date(user.lastSeenAt).getTime() >= onlineSince,
+  ).length;
   const query = (params.q ?? "").toLowerCase().trim();
   const visible = query
     ? users.filter((user) =>
@@ -51,8 +56,9 @@ export default async function AdminUsersPage({
           <p className="eyebrow">Administración · usuarios</p>
           <h1>Quién puede qué.</h1>
           <p className="page-sub">
-            Cambia roles entre jugador, entrenador y administrador. Suspender una cuenta bloquea el
-            acceso sin borrar su historial.
+            Todas las cuentas registradas, su último acceso y su rol. Cambia entre jugador,
+            entrenador y administrador; suspender bloquea el acceso sin borrar el historial. Las
+            cuentas admin solo se ven aquí.
           </p>
         </div>
       </header>
@@ -81,6 +87,9 @@ export default async function AdminUsersPage({
           <span>
             <UserCog size={14} /> {users.filter((user) => user.role === "admin").length} admins
           </span>
+          <span>
+            <Wifi size={14} /> {onlineCount} en línea
+          </span>
         </div>
       </section>
 
@@ -92,8 +101,8 @@ export default async function AdminUsersPage({
                 <th>Usuario</th>
                 <th>Rol</th>
                 <th>Estado</th>
+                <th>Último acceso</th>
                 <th>Pro</th>
-                <th>Alta</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -101,6 +110,10 @@ export default async function AdminUsersPage({
               {visible.map((user) => {
                 const proActive = Boolean(user.proUntil && new Date(user.proUntil).getTime() > Date.now());
                 const isSelf = user.id === admin.id;
+                const isOnline = Boolean(
+                  user.lastSeenAt && new Date(user.lastSeenAt).getTime() >= onlineSince,
+                );
+                const logins = user.loginCount ?? 0;
                 return (
                   <tr key={user.id} className={user.suspended ? "row-suspended" : ""}>
                     <td>
@@ -109,6 +122,7 @@ export default async function AdminUsersPage({
                         <div>
                           <strong>{user.fullName}</strong>
                           <span>{user.email}</span>
+                          <span>Alta {dateLong(user.createdAt)}</span>
                         </div>
                       </div>
                     </td>
@@ -126,8 +140,23 @@ export default async function AdminUsersPage({
                         </span>
                       )}
                     </td>
+                    <td>
+                      <div className="access-cell">
+                        <span className={isOnline ? "access-online" : "access-offline"}>
+                          <span className="online-dot" />
+                          {isOnline
+                            ? "En línea"
+                            : user.lastLoginAt
+                              ? timeAgo(user.lastLoginAt)
+                              : "Sin accesos"}
+                        </span>
+                        <span className="tiny muted">
+                          {logins} {logins === 1 ? "entrada" : "entradas"}
+                          {user.lastAuthMethod ? ` · ${loginMethodLabel(user.lastAuthMethod)}` : ""}
+                        </span>
+                      </div>
+                    </td>
                     <td>{proActive ? <span className="pro-dot">PRO</span> : <span className="tiny muted">—</span>}</td>
-                    <td className="tiny muted">{dateLong(user.createdAt)}</td>
                     <td>
                       <div className="admin-actions-cell">
                         <form action={adminSetRoleAction} className="inline-form">
@@ -138,7 +167,7 @@ export default async function AdminUsersPage({
                             <option value="admin">Admin</option>
                           </select>
                           <button type="submit" className="btn btn-outline btn-xs" title="Guardar rol">
-                            <Check size={12} />
+                            <Check size={12} /> Guardar
                           </button>
                         </form>
 
@@ -171,8 +200,10 @@ export default async function AdminUsersPage({
         <div>
           <strong>Reglas de rol</strong>
           <p>
-            Un administrador puede cambiar roles y suspender cuentas, pero no puede suspenderse a sí
-            mismo. Un entrenador necesita además un perfil en el marketplace para recibir reservas.
+            Un administrador puede convertir a cualquier persona en administrador y cambiar roles,
+            pero no puede quitarse su propio rol ni suspenderse. Nadie puede registrarse como
+            admin: el registro siempre crea jugadores. Un entrenador necesita además un perfil en el
+            marketplace para recibir reservas.
           </p>
         </div>
       </div>

@@ -91,3 +91,22 @@ export function toLocalInput(date: Date): string {
     date.getHours(),
   )}:${pad(date.getMinutes())}`;
 }
+
+export function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (!Number.isFinite(diff)) return "";
+  if (diff < 60_000) return "ahora mismo";
+  if (diff < 3_600_000) return `hace ${Math.floor(diff / 60_000)} min`;
+  if (diff < 86_400_000) return `hace ${Math.floor(diff / 3_600_000)} h`;
+  return dateShort(iso);
+}
+
+export function loginMethodLabel(method: string): string {
+  const labels: Record<string, string> = {
+    password: "Contraseña",
+    demo: "Acceso demo",
+    google: "Google",
+    registro: "Registro",
+  };
+  return labels[method] ?? method;
+}

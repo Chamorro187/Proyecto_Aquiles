@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/env";
 import { requireUser } from "@/lib/auth";
 import { readDb, updateDb } from "@/lib/demo-store";
 import { setDemoSession } from "@/lib/demo-session";
+import { recordLogin } from "@/lib/activity";
 import { deliverLoginCode } from "@/lib/email";
 import {
   checkChallengeCode,
@@ -50,6 +51,7 @@ export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
     redirect("/acceder?error=La%20verificaci%C3%B3n%20por%20correo%20est%C3%A1%20disponible%20en%20modo%20demo");
   }
 
+  await recordLogin(user.id, "password");
   await setDemoSession(user.id);
   redirect(safeNext(result.challenge.next));
 }

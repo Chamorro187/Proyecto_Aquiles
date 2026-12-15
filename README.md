@@ -21,7 +21,8 @@ La demo pública arranca sin Supabase ni Stripe. Los datos viven en memoria por 
 - **Marketplace** de entrenadores con certificación federativa, filtros, perfil público, reserva y pago.
 - **Reseñas verificadas** solo después de una sesión completada. La media del entrenador se recalcula.
 - **Panel de entrenador** con agenda, ingresos, sesiones por cerrar y valoraciones.
-- **Administración** de usuarios y roles, certificaciones, pedidos, reembolsos y moderación de reseñas.
+- **Administración** de usuarios y roles, certificaciones, pedidos, reembolsos y moderación de reseñas. Incluye registro de accesos (quién entra, cuándo y con qué método), presencia en línea y ascenso a administrador.
+- **Cuentas admin privadas**: no aparecen en la web pública ni en el listado de acceso; solo se ven dentro del panel de administración. El registro siempre crea jugadores.
 - **Stripe** para sesiones y pase Pro de 30 días. Sin claves, la pasarela se simula.
 - **Verificación en dos pasos** con código de 6 dígitos por correo vía Resend. En demo sin clave, el código se muestra en pantalla.
 - **Inicio de sesión con Google** (OAuth 2.0) además de correo y contraseña.
@@ -48,9 +49,10 @@ Sin variables de entorno, la app arranca en **modo demo**. Los datos se guardan 
 |---|---|---|
 | Jugador | `jugador@aquiles.app` | `Jugador123!` |
 | Entrenador | `entrenador@aquiles.app` | `Entrenador123!` |
-| Administrador | `admin@aquiles.app` | `Admin123!` |
 
 También existen `lucia@aquiles.app`, `hugo@aquiles.app` y `carmen@aquiles.app` con contraseña `Demo123!`.
+
+Las cuentas con rol `admin` están en `src/lib/seed.ts` y no se muestran en la web pública. Solo se ven y se gestionan desde el panel de administración. `jugador@aquiles.app` tiene activada la verificación en dos pasos.
 
 El botón **Reiniciar demo** del panel de administración devuelve la base al estado inicial y cierra la sesión. Para forzar un reseed manual, borra `.data/demo-db.json` y reinicia el servidor.
 

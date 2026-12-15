@@ -5,12 +5,14 @@ import {
   CalendarCheck,
   CircleAlert,
   CreditCard,
+  LogIn,
   MessageSquare,
   ReceiptText,
   RefreshCcw,
   ShieldCheck,
   UserCog,
   Users,
+  Wifi,
 } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -18,10 +20,12 @@ import {
   listAllOrdersAdmin,
   listAllReviewsAdmin,
   listAllTrainersAdmin,
+  listAllUsers,
+  listLoginEvents,
 } from "@/lib/data";
 import { adminResetDemoAction } from "@/app/actions/admin";
 import { isDemoMode } from "@/lib/env";
-import { dateLong, euro, statusLabel } from "@/lib/format";
+import { dateLong, euro, loginMethodLabel, statusLabel, timeAgo } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -31,13 +35,20 @@ export const metadata = {
 
 export default async function AdminPage() {
   await requireAdmin();
-  const [stats, orders, trainers, reviews] = await Promise.all([
+  const [stats, orders, trainers, reviews, users, events] = await Promise.all([
     getAdminStats(),
     listAllOrdersAdmin(),
     listAllTrainersAdmin(),
     listAllReviewsAdmin(),
+    listAllUsers(),
+    listLoginEvents(12),
   ]);
 
+  const onlineSince = Date.now() - 5 * 60_000;
+  const onlineUsers = users
+    .filter((user) => user.lastSeenAt && new Date(user.lastSeenAt).getTime() >= onlineSince)
+    .sort((a, b) => (b.lastSeenAt ?? "").localeCompare(a.lastSeenAt ?? ""));
+  const recentLogins = events.slice(0, 8);
   const pendingTrainers = trainers.filter((trainer) => !trainer.verified);
   const pendingReviews = reviews.filter((review) => review.status === "pending");
   const recentOrders = orders.slice(0, 5);
@@ -71,7 +82,9 @@ export default async function AdminPage() {
             <Users size={14} /> Usuarios
           </span>
           <strong>{stats.users}</strong>
-          <em>{stats.players} jugadores</em>
+          <em>
+            {stats.players} jugadores · {onlineUsers.length} en línea
+          </em>
         </article>
         <article>
           <span>
@@ -172,6 +185,72 @@ export default async function AdminPage() {
           ) : (
             <p className="small muted">Sin pedidos todavía.</p>
           )}
+        </section>
+      </div>
+
+      <div className="admin-grid">
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <p className="panel-kicker">Accesos</p>
+              <h2>Quién ha entrado</h2>
+            </div>
+            <Link href="/app/admin/usuarios" className="panel-link">
+              Ver usuarios <ArrowRight size={14} />
+            </Link>
+          </div>
+          {recentLogins.length ? (
+            <div className="admin-activity">
+              {recentLogins.map((event) => (
+                <div key={event.id} className="admin-activity-row">
+                  <span className={`activity-dot ${event.method === "google" ? "ok" : ""}`} />
+                  <div>
+                    <strong>{event.fullName}</strong>
+                    <span>
+                      {event.email} · {loginMethodLabel(event.method)}
+                    </span>
+                  </div>
+                  <div className="admin-activity-right">
+                    <b>{timeAgo(event.at)}</b>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="small muted">Sin accesos registrados todavía.</p>
+          )}
+          <p className="tiny muted access-foot">Se guardan los últimos 300 accesos correctos.</p>
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <p className="panel-kicker">Presencia</p>
+              <h2>En línea ahora</h2>
+            </div>
+            <Wifi size={19} className="panel-icon" />
+          </div>
+          {onlineUsers.length ? (
+            <div className="admin-activity">
+              {onlineUsers.map((member) => (
+                <div key={member.id} className="admin-activity-row">
+                  <span className="activity-dot ok" />
+                  <div>
+                    <strong>{member.fullName}</strong>
+                    <span>
+                      {member.email} · {statusLabel(member.role)}
+                    </span>
+                  </div>
+                  <div className="admin-activity-right">
+                    <span>{member.lastSeenAt ? timeAgo(member.lastSeenAt) : ""}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="small muted">Nadie conectado en este momento.</p>
+          )}
+          <p className="tiny muted access-foot">En línea = actividad en los últimos 5 minutos.</p>
         </section>
       </div>
 

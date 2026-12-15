@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isDemoMode } from "@/lib/env";
 import { updateDb } from "@/lib/demo-store";
 import { setDemoSession } from "@/lib/demo-session";
+import { recordLogin } from "@/lib/activity";
 import { exchangeGoogleCode, verifyGoogleIdToken } from "@/lib/google";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -72,6 +73,7 @@ export async function GET(request: NextRequest) {
       return response;
     }
 
+    await recordLogin(user.id, "google");
     await setDemoSession(user.id);
     const response = NextResponse.redirect(new URL("/app?bienvenida=1", origin));
     response.cookies.delete("aq_google_state");

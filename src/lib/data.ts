@@ -17,6 +17,7 @@ import type {
   JumpSession,
   Lesson,
   Level,
+  LoginEvent,
   Order,
   Plan,
   Profile,
@@ -1029,6 +1030,14 @@ export async function getAdminStats(): Promise<AdminStats> {
     pendingVerifications: pendingTrainers.count ?? 0,
     pendingReviews: pendingReviews.count ?? 0,
   };
+}
+
+export async function listLoginEvents(limit = 60): Promise<LoginEvent[]> {
+  if (!isDemoMode()) return [];
+  const db = await readDb();
+  return [...(db.loginEvents ?? [])]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
 }
 
 export async function listAllUsers(): Promise<Profile[]> {

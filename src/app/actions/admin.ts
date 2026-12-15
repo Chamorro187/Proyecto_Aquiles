@@ -16,11 +16,16 @@ import { resetDemoDb } from "@/lib/demo-store";
 import type { BookingStatus, ReviewStatus, Role } from "@/lib/types";
 
 export async function adminSetRoleAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const userId = String(formData.get("userId") ?? "");
   const role = String(formData.get("role") ?? "") as Role;
   if (!["player", "trainer", "admin"].includes(role)) {
     redirect("/app/admin/usuarios?error=Rol%20no%20v%C3%A1lido");
+  }
+  if (userId === admin.id && role !== "admin") {
+    redirect(
+      "/app/admin/usuarios?error=No%20puedes%20quitarte%20tu%20propio%20rol%20de%20administrador",
+    );
   }
   try {
     await adminSetUserRole(userId, role);

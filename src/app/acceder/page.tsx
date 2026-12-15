@@ -89,6 +89,7 @@ export default async function LoginPage({
                 <input type="hidden" name="email" value={account.email} />
                 <input type="hidden" name="password" value={account.password} />
                 <input type="hidden" name="next" value={next} />
+                <input type="hidden" name="demo" value="1" />
                 <button type="submit" className="demo-account">
                   <b>{account.role}</b>
                   <span>{account.email}</span>
