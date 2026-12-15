@@ -748,8 +748,8 @@ export async function createOrder(
       return order;
     });
   }
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
     .from("orders")
     .insert({
       id,

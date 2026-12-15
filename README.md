@@ -1,145 +1,277 @@
-# Proyecto Aquiles
+# Aquiles
 
-Plataforma para medir el salto vertical, conectar jugadores con entrenadores certificados y mejorar el rendimiento deportivo mediante análisis de vídeo con IA.
+Aplicación web para medir el salto vertical, entender la técnica con análisis asistido, seguir un plan de entrenamiento y contratar sesiones con entrenadores certificados.
 
-> **Objetivo del repositorio:** ofrecer una base de producto y documentación con estándar profesional, clara para desarrollo, despliegue y evaluación.
-
----
-
-## Visión general
-
-**Proyecto Aquiles** es una aplicación orientada a deportistas de todos los niveles que combina medición objetiva del salto, formación guiada y feedback inteligente. La aplicación permite:
-
-- Medir la altura de salto en **centímetros** en dos modalidades: **salto parado** y **salto con carrerilla**.
-- Visualizar una **referencia/regla digital** sobre la captura para mostrar los cm alcanzados de forma clara y comparable.
-- Acceder a un espacio de **aprendizaje y mejora** con recursos y seguimiento.
-- Conectar **jugadores** con **entrenadores certificados por la federación** mediante un servicio de pago dentro de la plataforma.
-- Evaluar el servicio con **reseñas de 0 a 5 estrellas** tras su uso.
-- Grabar vídeo y recibir un **análisis por IA** con puntos de mejora, recomendaciones prácticas y ejemplos de ejecución correcta.
+Next.js 15 · React 19 · TypeScript · Supabase · Stripe.
 
 ---
 
-## Funcionalidades principales
+## Qué incluye
 
-### 1. Medición de salto
-- **Modalidades:** salto parado (Squat Jump/CMJ según configuración) y salto con carrerilla.
-- **Salida:** altura estimada en centímetros con visualización de regla/escala.
-- **Historial:** registro de intentos para comparar progreso en el tiempo.
-- **Calidad de captura:** guías para encuadre, distancia y condiciones de luz para mejorar la precisión.
-
-### 2. Aprendizaje y mejora
-- Biblioteca de contenidos por nivel (iniciación, intermedio, avanzado).
-- Planes y rutinas orientadas a mejorar potencia, técnica y consistencia.
-- Seguimiento de objetivos y evolución del deportista.
-
-### 3. Marketplace de entrenadores certificados
-- Perfiles de entrenadores con **certificación federativa verificable**.
-- Búsqueda y filtrado por disciplina, nivel, disponibilidad e idioma.
-- Contratación del servicio desde la aplicación (flujo de compra integrado).
-- **Reseñas y valoración:** sistema de 0 a 5 estrellas disponible tras completar/probar el servicio.
-- Políticas de calidad, moderación de reseñas y resolución de incidencias.
-
-### 4. Análisis de vídeo con IA
-- **Grabación/subida de vídeo** del gesto o ejercicio.
-- **Detección de aspectos mejorables** (técnica, postura, fase de impulso/aterrizaje, ritmo, etc.).
-- **Recomendaciones personalizadas** y priorizadas.
-- **Ejemplos de referencia** (clips o guías visuales) que muestran cómo ejecutar correctamente el movimiento.
-- Comparativa antes/después para seguimiento de mejora.
+- **Medición de salto** con vídeo o entrada manual. Marcas de despegue y aterrizaje, cálculo por tiempo de vuelo (`h = g·t²/8`), regla digital y guardado del intento.
+- **Historial y progreso** con percentiles, mejores marcas, evolución mensual y comparativa entre salto parado y con carrerilla.
+- **Análisis técnico** con motor local de reglas. Si hay `OPENAI_API_KEY`, el diagnóstico se reescribe con el modelo; si falla, se entrega el análisis local completo.
+- **Biblioteca** de 8 lecciones y **3 planes** de 4 a 8 semanas con progreso semanal.
+- **Marketplace** de entrenadores con certificación federativa, filtros, perfil público, reserva y pago.
+- **Reseñas verificadas** solo después de una sesión completada. La media del entrenador se recalcula.
+- **Panel de entrenador** con agenda, ingresos, sesiones por cerrar y valoraciones.
+- **Administración** de usuarios y roles, certificaciones, pedidos, reembolsos y moderación de reseñas.
+- **Stripe** para sesiones y pase Pro de 30 días. Sin claves, la pasarela se simula.
+- **Modo claro y oscuro**, interfaz en español y diseño adaptable.
 
 ---
 
-## Público objetivo
+## Arranque rápido
 
-- Jugadores que quieren medir y mejorar su salto.
-- Deportistas que buscan entrenamiento guiado y feedback continuo.
-- Entrenadores certificados que desean ofrecer servicios y construir reputación mediante reseñas verificadas.
-- Clubes y academias interesadas en seguimiento objetivo del rendimiento.
+Requisitos: Node 20 o superior.
 
----
+```bash
+npm install
+npm run dev
+```
 
-## Arquitectura propuesta (alto nivel)
+Abre `http://localhost:3000`.
 
-> Ajustar según el stack definitivo del proyecto.
+Sin variables de entorno, la app arranca en **modo demo**. Los datos se guardan en `.data/demo-db.json` y no se necesita Supabase ni Stripe.
 
-| Capa | Responsabilidad | Tecnologías sugeridas |
+### Cuentas demo
+
+| Rol | Correo | Contraseña |
 |---|---|---|
-| Cliente (App/Web) | Captura de vídeo, UI de medición, perfiles, pagos y reseñas | Flutter / React Native / React |
-| Backend/API | Autenticación, lógica de negocio, pagos, gestión de usuarios y reservas | Node.js (NestJS) / Python (FastAPI) |
-| Visión por computador | Estimación de salto, calibración de escala/regla, extracción de métricas | OpenCV, MediaPipe, modelos propios |
-| IA de análisis | Feedback técnico, detección de errores y recomendaciones | Modelos de pose/acción + LLM para explicaciones |
-| Datos | Usuarios, sesiones, métricas, reseñas, transacciones | PostgreSQL + almacenamiento de objetos (S3 compatible) |
-| Infra/DevOps | CI/CD, entornos, observabilidad y seguridad | GitHub Actions, Docker, monitorización |
+| Jugador | `jugador@aquiles.app` | `Jugador123!` |
+| Entrenador | `entrenador@aquiles.app` | `Entrenador123!` |
+| Administrador | `admin@aquiles.app` | `Admin123!` |
+
+También existen `lucia@aquiles.app`, `hugo@aquiles.app` y `carmen@aquiles.app` con contraseña `Demo123!`.
+
+El botón **Reiniciar demo** del panel de administración devuelve la base al estado inicial y cierra la sesión. Para forzar un reseed manual, borra `.data/demo-db.json` y reinicia el servidor.
 
 ---
 
----
+## Variables de entorno
 
-## Puesta en marcha (plantilla)
+Copia `.env.example` a `.env.local` y rellena lo que vayas a usar.
 
-### Requisitos previos
-- Git
-- Runtime del stack elegido (Node.js / Python / Flutter, etc.)
-- Gestor de dependencias correspondiente
-- Variables de entorno configuradas (`.env`)
+```ini
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 
----
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
 
-## Modelo de datos (entidades clave)
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4o-mini
 
-- **Usuario:** jugador, entrenador, administrador; perfil, credenciales, estado.
-- **Entrenador:** certificación federativa, especialidades, disponibilidad, tarifa.
-- **Sesión de salto:** modalidad, vídeo/captura, altura en cm, fecha, metadatos.
-- **Análisis IA:** hallazgos, recomendaciones, ejemplos sugeridos, puntuación técnica.
-- **Servicio contratado:** reserva, pago, estado, relación jugador-entrenador.
-- **Reseña:** autor, entrenador/servicio, puntuación (0–5), comentario, fecha.
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+AQUILES_DEMO=0
+```
 
----
-
-## Seguridad, privacidad y cumplimiento
-
-- **Consentimiento y privacidad:** tratamiento explícito de vídeos e imágenes de usuarios.
-- **Protección de datos:** cifrado en tránsito y en reposo, control de accesos por rol.
-- **Verificación de entrenadores:** validación de certificación federativa antes de publicar perfil.
-- **Pagos:** integración con proveedor PCI-compliant; no almacenar datos sensibles de tarjeta en servidores propios.
-- **Moderación:** políticas para reseñas, reporte de abuso y gestión de disputas.
+- Sin `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, se activa el modo demo.
+- `AQUILES_DEMO=1` fuerza el modo demo aunque haya credenciales.
+- `SUPABASE_SERVICE_ROLE_KEY` solo se usa en el servidor. No la expongas con prefijo `NEXT_PUBLIC_`.
+- `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/demo`.
+- `OPENAI_API_KEY` es opcional. Sin clave, el análisis usa el motor local determinista.
 
 ---
 
-## Roadmap inicial
+## Supabase
 
-- [ ] MVP de medición de salto (parado y carrerilla) con regla en cm
-- [ ] Registro de usuarios y perfiles de jugador/entrenador
-- [ ] Verificación de certificación federativa
-- [ ] Flujo de contratación y pagos
-- [ ] Sistema de reseñas 0–5 estrellas post-servicio
-- [ ] Pipeline de análisis de vídeo con IA y ejemplos de corrección
-- [ ] Panel de métricas y progreso
-- [ ] Endurecimiento de seguridad, observabilidad y escalado
+### 1. Crear el proyecto
+
+Crea un proyecto en Supabase y copia la URL, la clave anónima y la clave `service_role` a `.env.local`.
+
+### 2. Aplicar el esquema
+
+Con Supabase CLI:
+
+```bash
+supabase link --project-ref <project-ref>
+supabase db push
+```
+
+O pega el contenido de `supabase/migrations/0001_init.sql` en el SQL Editor y ejecútalo.
+
+Después carga el catálogo:
+
+```bash
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
+
+O pega `supabase/seed.sql` en el SQL Editor.
+
+La migración crea:
+
+- Tablas: `profiles`, `trainers`, `jump_sessions`, `ai_analyses`, `ai_usage`, `bookings`, `reviews`, `orders`, `lessons`, `plans`, `lesson_progress`, `plan_progress`.
+- Trigger `handle_new_user` para crear el perfil al registrarse.
+- Trigger de media de reseñas.
+- Función `consume_ai_quota()` con cuota atómica de 3 análisis al mes.
+- Políticas RLS por usuario, entrenador y administrador.
+- Bucket privado `jumps` con políticas por carpeta de usuario.
+
+### 3. Autenticación
+
+En **Authentication → URL Configuration**:
+
+- Site URL: `http://localhost:3000` en desarrollo y tu dominio en producción.
+- Redirect URLs: `http://localhost:3000/auth/callback` y `https://tu-dominio/auth/callback`.
+
+El registro pide nombre, correo y contraseña. El perfil se crea con rol `player`.
+
+### 4. Primer administrador
+
+Registra la cuenta desde `/registro` y luego ejecuta `supabase/promote_admin.sql` cambiando el correo:
+
+```sql
+update public.profiles p
+set role = 'admin'
+from auth.users u
+where u.id = p.id
+  and u.email = 'tu-correo@dominio.com';
+```
+
+Vuelve a iniciar sesión. El panel de administración aparece en la barra lateral.
+
+### 5. Vincular un entrenador con su cuenta
+
+El catálogo se siembra sin `user_id`. Para que un entrenador vea su panel:
+
+1. Crea la cuenta del entrenador.
+2. Copia su UUID desde **Authentication → Users**.
+3. Ejecuta:
+
+```sql
+update public.trainers
+set user_id = '<uuid-del-usuario>'
+where id = '<id-del-entrenador>';
+```
+
+También cambia su rol:
+
+```sql
+update public.profiles set role = 'trainer' where id = '<uuid-del-usuario>';
+```
 
 ---
 
-## Contribución
+## Stripe
 
-1. Crear rama desde `main` (`feature/`, `fix/`, `docs/`).
-2. Abrir issue o enlazar tarea existente.
-3. Commits claros y atómicos.
-4. Pull Request con descripción, evidencia (capturas/tests) y checklist completado.
-5. Revisión por al menos un responsable antes de merge.
+1. Crea los productos o usa precios dinámicos. El pago Pro está fijado en 9,90 € por 30 días en `src/lib/env.ts`.
+2. Añade `STRIPE_SECRET_KEY`.
+3. Configura el webhook en **Developers → Webhooks**:
 
-Ver [TASKS.md](TASKS.md) para tareas asignadas y prioridades.
+```text
+https://tu-dominio/api/stripe/webhook
+```
+
+Eventos:
+
+- `checkout.session.completed`
+- `checkout.session.async_payment_succeeded`
+- `charge.refunded`
+
+Copia el signing secret a `STRIPE_WEBHOOK_SECRET`.
+
+En local:
+
+```bash
+stripe listen --forward-to localhost:3000/api/stripe/webhook
+```
+
+El flujo crea un pedido en la base, abre Checkout y marca el pedido y la reserva como pagados cuando llega el webhook. Los reembolsos desde administración usan el `payment_intent` guardado.
 
 ---
 
-## Licencia
+## Análisis con IA
 
-Definir licencia del proyecto en `LICENSE` (por ejemplo, MIT, Apache-2.0 o privada según estrategia comercial).
+El motor local (`src/lib/analysis.ts`) genera el diagnóstico a partir de altura, tiempo de vuelo, modalidad, nivel, objetivo, notas e historial. Es determinista y no necesita red.
+
+Con `OPENAI_API_KEY`, `src/lib/ai.ts` envía ese diagnóstico como base y pide al modelo un JSON con resumen, puntuación, hallazgos y tres tareas. La respuesta se valida y se recorta; si la llamada falla o el JSON no cumple, se devuelve el análisis local.
+
+La cuota es de 3 análisis por mes natural en el plan Base. Pro elimina el límite. La función SQL `consume_ai_quota()` hace el incremento de forma atómica.
 
 ---
 
-## Contacto y gobierno del proyecto
+## Estructura
 
-- **CEO / Responsable de producto:** Dayron
-- **Repositorio:** `proyecto_aquiles`
-- **Estado:** en definición / desarrollo inicial
+```text
+src/
+  app/
+    app/                 Panel privado (medir, historial, progreso, planes, ajustes)
+    app/admin/           Administración
+    entrenadores/         Marketplace público y perfil
+    pago/                Checkout simulado, éxito y cancelación
+    precios/             Página pública de precios
+    actions/             Server Actions (auth, saltos, reservas, admin, aprendizaje)
+    api/stripe/          Checkout y webhook
+  components/            UI reutilizable
+  lib/
+    data.ts              Capa de datos demo/Supabase
+    demo-store.ts        Persistencia JSON del modo demo
+    auth.ts              Sesión y roles
+    analysis.ts          Motor local de análisis
+    ai.ts                Enriquecimiento opcional con OpenAI
+    types.ts             Tipos del dominio
+supabase/
+  migrations/0001_init.sql
+  seed.sql
+  promote_admin.sql
+```
 
-Para dudas de producto, alcance o prioridades, abrir un issue con la etiqueta `product` o `question`.
+La capa `src/lib/data.ts` decide en cada función si usa el archivo demo o Supabase. Las páginas y acciones no conocen el modo.
+
+---
+
+## Scripts
+
+```bash
+npm run dev        # servidor de desarrollo
+npm run build      # build de producción
+npm run start      # servir el build
+npm run typecheck  # TypeScript sin emitir
+```
+
+Generar de nuevo `supabase/seed.sql` desde el catálogo de `src/lib/seed.ts`:
+
+```bash
+node scripts/generate-seed-sql.js
+```
+
+---
+
+## Despliegue en Vercel
+
+1. Importa el repositorio.
+2. Framework: Next.js. Build: `npm run build`.
+3. Añade las variables de entorno de `.env.local` al proyecto.
+4. Configura `NEXT_PUBLIC_SITE_URL` con el dominio final.
+5. Añade el dominio a las redirect URLs de Supabase y al webhook de Stripe.
+
+La app usa el runtime de Node para las rutas de Stripe. El middleware refresca la sesión de Supabase en cada petición.
+
+---
+
+## Modo demo: límites
+
+- La base es un archivo JSON en `.data/demo-db.json`. No está pensada para varias instancias ni para producción.
+- Los vídeos no se suben: se conserva la medición y el análisis, no el archivo.
+- El pago se simula en `/pago/demo`; no se cobra nada.
+- Los usuarios demo tienen contraseñas conocidas. No reutilices este modo en un entorno público.
+- El botón de reinicio solo aparece en modo demo.
+
+---
+
+## Comprobaciones
+
+```bash
+npm run typecheck
+npm run build
+```
+
+El build genera las rutas públicas, el panel, el marketplace, el checkout y el webhook. Las páginas del panel son dinámicas porque leen la sesión y la base en cada petición.
+
+---
+
+## Documentación de producto
+
+La especificación original del producto está en `docs/PRODUCTO.md`.
