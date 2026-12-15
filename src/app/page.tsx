@@ -64,15 +64,10 @@ export default async function HomePage() {
                 <span className="live-dot" /> Medición, técnica y entrenadores en un solo sitio
               </p>
               <h1>
-                Salta
+                No hay techo.
                 <br />
-                más
-                <br />
-                alto<span className="hero-period">.</span>
+                Solo récords.
               </h1>
-              <p className="hero-slogan">
-                No hay techo. <span>Solo récords.</span>
-              </p>
               <p className="hero-lede">
                 Mide tu salto en centímetros, entiende qué falla en el vídeo y trabaja con un
                 entrenador con certificación federativa. Sin cábalas y sin planes de fotocopia.

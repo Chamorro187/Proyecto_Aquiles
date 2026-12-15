@@ -916,15 +916,11 @@ main {
 }
 
 .hero h1 {
-  font-size: clamp(4rem, 8.4vw, 8.4rem);
-  line-height: 0.82;
-  letter-spacing: -0.055em;
-  margin-left: -0.055em;
-  max-width: 8ch;
-}
-
-.hero-period {
-  color: var(--accent);
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  margin-left: -0.045em;
+  max-width: 16ch;
 }
 
 .hero-lede {
@@ -8115,21 +8111,6 @@ main {
    Lema de marca
    ============================================================ */
 
-.hero-slogan {
-  margin-top: 20px;
-  padding-left: 14px;
-  border-left: 3px solid var(--accent);
-  font-family: var(--font-display), "Arial Black", sans-serif;
-  font-size: clamp(1.05rem, 1.7vw, 1.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.hero-slogan span {
-  color: var(--accent);
-}
-
 .footer-brand .footer-slogan {
   margin-top: 13px;
   margin-bottom: -4px;
@@ -8138,11 +8119,4 @@ main {
   line-height: 1.2;
   letter-spacing: -0.01em;
   color: var(--ink);
-}
-
-@media (max-width: 700px) {
-  .hero-slogan {
-    margin-top: 16px;
-    font-size: 1rem;
-  }
 }
