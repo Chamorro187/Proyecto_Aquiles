@@ -6,6 +6,8 @@ import { loginAction } from "@/app/actions/auth";
 import { demoCredentials } from "@/lib/seed";
 import { isDemoMode } from "@/lib/env";
 import { googleEnabled } from "@/lib/google";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { safeNextPath } from "@/lib/safe-next";
 import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -22,14 +24,15 @@ export default async function LoginPage({
 }) {
   const { t } = await getT();
   const params = await searchParams;
-  const next = params.next && params.next.startsWith("/") ? params.next : "/app";
+  const next = safeNextPath(params.next, "/app");
   const demo = isDemoMode();
-  const google = googleEnabled();
+  const google = demo || googleEnabled();
   const prefillEmail = params.email && params.mensaje === "verificado" ? params.email : "";
+  const errorMessage = authErrorMessage(params.error, t);
 
   return (
     <AuthShell title={t("Vuelve a tu salto.")} subtitle={t("Acceso")}>
-      {params.error && <div className="form-error">{params.error}</div>}
+      {errorMessage && <div className="form-error">{errorMessage}</div>}
       {params.mensaje === "verificado" && (
         <div className="form-ok">
           {t("Cuenta verificada. Ya puedes entrar.")}
@@ -46,7 +49,7 @@ export default async function LoginPage({
 
       {google && (
         <>
-          <GoogleButton label={t("Continuar con Google")} />
+          <GoogleButton label={t("Continuar con Google")} next={next} />
           <div className="auth-divider">
             <span>{t("o con tu correo")}</span>
           </div>

@@ -2,10 +2,11 @@
 
 import { useI18n } from "./i18n-provider";
 
-export function GoogleButton({ label }: { label?: string }) {
+export function GoogleButton({ label, next }: { label?: string; next?: string }) {
   const { t } = useI18n();
+  const href = next ? `/api/auth/google?next=${encodeURIComponent(next)}` : "/api/auth/google";
   return (
-    <a href="/api/auth/google" className="btn btn-google btn-lg btn-block">
+    <a href={href} className="btn btn-google btn-lg btn-block">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <path
           fill="#EA4335"

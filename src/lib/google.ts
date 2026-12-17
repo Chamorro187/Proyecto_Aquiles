@@ -1,16 +1,19 @@
 import "server-only";
 
 export function googleEnabled(): boolean {
-  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  return Boolean(
+    process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim(),
+  );
 }
 
 export function googleRedirectUri(origin: string): string {
-  return process.env.GOOGLE_REDIRECT_URI ?? `${origin}/api/auth/google/callback`;
+  const configured = process.env.GOOGLE_REDIRECT_URI?.trim();
+  return configured || `${origin.replace(/\/$/, "")}/api/auth/google/callback`;
 }
 
 export function googleAuthUrl(state: string, origin: string): string {
   const params = new URLSearchParams({
-    client_id: process.env.GOOGLE_CLIENT_ID ?? "",
+    client_id: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
     redirect_uri: googleRedirectUri(origin),
     response_type: "code",
     scope: "openid email profile",
@@ -29,8 +32,8 @@ export async function exchangeGoogleCode(
 ): Promise<{ ok: true; tokens: GoogleTokens } | { ok: false; error: string }> {
   const body = new URLSearchParams({
     code,
-    client_id: process.env.GOOGLE_CLIENT_ID ?? "",
-    client_secret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+    client_id: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
+    client_secret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
     redirect_uri: googleRedirectUri(origin),
     grant_type: "authorization_code",
   });
@@ -50,13 +53,13 @@ export async function exchangeGoogleCode(
       id_token?: string;
       access_token?: string;
     };
-    if (!data.id_token) return { ok: false, error: "Google no devolvió id_token" };
+    if (!data.id_token) return { ok: false, error: "Google did not return an id_token" };
     return {
       ok: true,
       tokens: { idToken: data.id_token, accessToken: data.access_token ?? null },
     };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Error de red" };
+    return { ok: false, error: error instanceof Error ? error.message : "Network error" };
   }
 }
 
@@ -67,7 +70,7 @@ export type GoogleProfile = {
   picture: string | null;
 };
 
-/** Valida el id_token contra el endpoint de Google y comprueba la audiencia. */
+/** Valida el id_token contra el endpoint de Google y comprueba emisor, audiencia y correo. */
 export async function verifyGoogleIdToken(
   idToken: string,
 ): Promise<{ ok: true; profile: GoogleProfile } | { ok: false; error: string }> {
@@ -76,10 +79,12 @@ export async function verifyGoogleIdToken(
       `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`,
       { cache: "no-store" },
     );
-    if (!response.ok) return { ok: false, error: "Token de Google no válido" };
+    if (!response.ok) return { ok: false, error: "Invalid Google token" };
 
     const data = (await response.json()) as {
       aud?: string;
+      iss?: string;
+      exp?: string | number;
       sub?: string;
       email?: string;
       email_verified?: string | boolean;
@@ -87,12 +92,19 @@ export async function verifyGoogleIdToken(
       picture?: string;
     };
 
-    if (data.aud !== process.env.GOOGLE_CLIENT_ID) {
-      return { ok: false, error: "La audiencia del token no coincide" };
+    if (data.aud !== process.env.GOOGLE_CLIENT_ID?.trim()) {
+      return { ok: false, error: "Google token audience mismatch" };
+    }
+    if (data.iss !== "accounts.google.com" && data.iss !== "https://accounts.google.com") {
+      return { ok: false, error: "Google token issuer mismatch" };
+    }
+    const expiresAt = Number(data.exp);
+    if (Number.isFinite(expiresAt) && expiresAt * 1000 < Date.now()) {
+      return { ok: false, error: "Google token expired" };
     }
     const verified = data.email_verified === true || data.email_verified === "true";
     if (!verified || !data.email || !data.sub) {
-      return { ok: false, error: "Google no ha verificado ese correo" };
+      return { ok: false, error: "Google email is not verified" };
     }
 
     return {
@@ -105,6 +117,6 @@ export async function verifyGoogleIdToken(
       },
     };
   } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : "Error de red" };
+    return { ok: false, error: error instanceof Error ? error.message : "Network error" };
   }
 }

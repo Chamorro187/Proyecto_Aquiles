@@ -27,7 +27,7 @@ Sin variables de entorno, la app arranca en modo demo y los datos viven en `.dat
 - **Stripe** para sesiones y pase Pro de 30 días. Sin claves, la pasarela se simula.
 - **Verificación en dos pasos** con código de 6 dígitos por correo vía Resend. En demo sin clave, el código se muestra en pantalla.
 - **Inicio de sesión con Google** (OAuth 2.0) además de correo y contraseña.
-- **Modo claro y oscuro**, interfaz en español y diseño adaptable.
+- **Modo claro y oscuro**, interfaz en español e inglés y diseño adaptable.
 
 ---
 
@@ -92,7 +92,7 @@ AQUILES_DEMO=0
 - `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/demo`.
 - `OPENAI_API_KEY` es opcional. Sin clave, el análisis usa el motor local determinista.
 - `RESEND_API_KEY` activa el envío real de códigos de verificación. Sin ella, el código se muestra en la pantalla de acceso en modo demo.
-- `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` activan el botón de Google. Sin ambos, el botón no aparece.
+- `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` activan el botón de Google en modo real. Sin ambos, el botón no aparece. `GOOGLE_REDIRECT_URI` es opcional: si está vacío se usa `<origen de la petición>/api/auth/google/callback`; en producción conviene fijarlo a la URL pública.
 
 ---
 
@@ -228,19 +228,59 @@ Pasos en Resend:
 
 ## Inicio de sesión con Google
 
-El botón de Google aparece en `/acceder` y `/registro` cuando están definidas `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
+El botón **Continuar con Google** aparece en `/acceder` y `/registro` cuando están definidas `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`. En modo demo aparece siempre y crea o reutiliza la cuenta local `google.demo@aquiles.app` sin salir de la web.
 
-1. Entrar en [console.cloud.google.com](https://console.cloud.google.com) con la cuenta de Google.
-2. Crear un proyecto nuevo, por ejemplo `Aquiles`.
-3. **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo **Externo**, nombre de la app `Aquiles`, correo de soporte y correo del desarrollador. Guardar.
-4. **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
-5. En **URIs de redireccionamiento autorizados** añadir:
+### 1. Crear el cliente OAuth en Google Cloud
+
+1. Entrar en [console.cloud.google.com](https://console.cloud.google.com) con la cuenta de Google dueña del proyecto.
+2. Crear un proyecto nuevo, por ejemplo `Aquiles`, y seleccionarlo.
+3. **APIs y servicios → Pantalla de consentimiento de OAuth**: tipo **Externo**, nombre de la app `Aquiles`, correo de soporte y correo del desarrollador. En **Permisos**, añadir `openid`, `email` y `profile`. Guardar.
+4. Mientras la app esté en estado **Prueba**, en **Usuarios de prueba** añadir cada correo que vaya a iniciar sesión. Para abrirla a cualquier cuenta, publicar la pantalla de consentimiento.
+5. **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
+6. En **Orígenes de JavaScript autorizados** añadir:
+   - `http://localhost:3000`
+   - `https://aquiles-eight.vercel.app`
+7. En **URIs de redireccionamiento autorizados** añadir:
    - `http://localhost:3000/api/auth/google/callback`
    - `https://aquiles-eight.vercel.app/api/auth/google/callback`
-6. Copiar el cliente ID y el secreto a `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
-7. Mientras la pantalla de consentimiento esté en estado **Prueba**, añadir el correo que vaya a iniciar sesión en **Usuarios de prueba**.
+8. Crear y copiar el **Client ID** y el **Client Secret** (el secreto solo se muestra al crearlo).
 
-Flujo: `/api/auth/google` redirige a Google con `state` firmado en cookie; `/api/auth/google/callback` canjea el código, valida el `id_token` contra Google (audiencia, caducidad y correo verificado) y crea la sesión. En modo demo crea o reutiliza el jugador en la base local; con Supabase usa `signInWithIdToken`, por lo que el proveedor Google debe estar habilitado en Supabase con el mismo cliente.
+### 2. Habilitar el proveedor en Supabase
+
+1. Abrir el proyecto en [supabase.com/dashboard](https://supabase.com/dashboard) → **Authentication → Providers → Google**.
+2. Activar el proveedor, pegar el mismo **Client ID** y **Client Secret** y guardar.
+3. El flujo usa `signInWithIdToken`; sin el proveedor Google habilitado en Supabase, el botón devuelve «No se pudo iniciar sesión con Google».
+
+### 3. Configurar las variables
+
+En local (`.env.local`):
+
+```ini
+GOOGLE_CLIENT_ID=<client-id>
+GOOGLE_CLIENT_SECRET=<client-secret>
+GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback
+```
+
+En Vercel, añadir las tres variables al entorno **Production** desde **Project Settings → Environment Variables** o con la CLI:
+
+```bash
+npx vercel env add GOOGLE_CLIENT_ID production
+npx vercel env add GOOGLE_CLIENT_SECRET production
+npx vercel env add GOOGLE_REDIRECT_URI production
+npx vercel --prod
+```
+
+`GOOGLE_REDIRECT_URI` es opcional: si se deja vacío se usa `<origen de la petición>/api/auth/google/callback`. En producción conviene fijarlo a `https://aquiles-eight.vercel.app/api/auth/google/callback` para que coincida exactamente con la URI registrada en Google Cloud. Si se usa otro dominio o una URL de preview de Vercel, hay que añadir su URI de redireccionamiento en Google Cloud y en Supabase.
+
+### 4. Cómo funciona
+
+- `/api/auth/google` valida `next` (solo rutas internas), genera un `state` aleatorio en cookie httpOnly y redirige a Google con `openid email profile`.
+- `/api/auth/google/callback` comprueba `state`, canjea el código contra `oauth2.googleapis.com/token` y valida el `id_token` (emisor, audiencia, caducidad y correo verificado mediante `tokeninfo`).
+- En modo real abre sesión con `supabase.auth.signInWithIdToken({ provider: "google" })`, sincroniza nombre y avatar en `profiles` si faltan (el alta la crea el trigger `handle_new_user` con rol `player`), bloquea cuentas con `suspended`, registra el acceso con método `google` y redirige a `next`.
+- Los errores vuelven a `/acceder?error=<código>` y se muestran traducidos en español e inglés.
+- La verificación en dos pasos por correo de la app no se pide en accesos con Google: la sesión se crea con el `id_token` verificado de Google. Para cuentas con contraseña sigue activa igual que antes.
+
+Sin credenciales de Google el botón queda oculto en producción. Al añadirlas y redesplegar aparece automáticamente.
 
 ---
 

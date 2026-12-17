@@ -8,6 +8,7 @@ import { readDb, updateDb } from "@/lib/demo-store";
 import { clearDemoSession, setDemoSession } from "@/lib/demo-session";
 import { recordLogin } from "@/lib/activity";
 import { deliverLoginCode, deliverRegisterCode } from "@/lib/email";
+import { safeNextPath } from "@/lib/safe-next";
 import { getT } from "@/lib/i18n";
 import {
   checkChallengeCode,
@@ -20,12 +21,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Profile } from "@/lib/types";
 
-function safeNext(value: FormDataEntryValue | null): string {
-  const raw = typeof value === "string" ? value : "/app";
-  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
-  return "/app";
-}
-
 function emailOf(value: FormDataEntryValue | null): string {
   return String(value ?? "").trim().toLowerCase();
 }
@@ -34,7 +29,7 @@ export async function loginAction(formData: FormData): Promise<void> {
   const { locale, t } = await getT();
   const email = emailOf(formData.get("email"));
   const password = String(formData.get("password") ?? "");
-  const next = safeNext(formData.get("next"));
+  const next = safeNextPath(formData.get("next"), "/app");
   const demoQuick = formData.get("demo") === "1";
 
   if (!email || !password) {

@@ -18,6 +18,18 @@ export const publicPages: Record<string, string> = {
     "We have sent you an email to confirm the account. Check your spam folder too.",
   "Los datos de demostración se han restaurado.": "Demo data has been restored.",
   "Continuar con Google": "Continue with Google",
+  "El acceso con Google no está disponible todavía": "Google sign-in is not available yet",
+  "Has cancelado el acceso con Google": "You cancelled Google sign-in",
+  "Google no ha devuelto el código de acceso": "Google did not return a sign-in code",
+  "La sesión de Google ha caducado. Inténtalo otra vez": "Your Google session has expired. Try again",
+  "No se pudo validar la cuenta con Google": "We could not verify your Google account",
+  "La cuenta de Google no es válida": "That Google account is not valid",
+  "No se pudo completar el acceso con Google. Inténtalo de nuevo":
+    "Google sign-in could not be completed. Try again",
+  "No se pudo iniciar sesión con Google. Inténtalo de nuevo":
+    "We could not sign you in with Google. Try again",
+  "Ese correo ya tiene una cuenta con contraseña. Entra con tu correo y contraseña":
+    "That email already has a password account. Sign in with your email and password",
   "o con tu correo": "or with your email",
   "Correo": "Email",
   "Contraseña": "Password",
