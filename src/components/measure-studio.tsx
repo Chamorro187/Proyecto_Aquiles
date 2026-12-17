@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowRight,
   Camera,
@@ -16,17 +16,23 @@ import {
 } from "lucide-react";
 import { createJumpAction } from "@/app/actions/jumps";
 import { heightFromFlightTime, round1 } from "@/lib/measurement";
+import { number } from "@/lib/format";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { JumpModality } from "@/lib/types";
+import { useI18n } from "./i18n-provider";
 
 type Mode = "video" | "manual";
 type UploadState = "idle" | "uploading" | "done" | "error";
 
+const DEFAULT_RATIO = 16 / 9;
+
 export function MeasureStudio({ defaultModality = "standing" }: { defaultModality?: JumpModality }) {
+  const { locale, t } = useI18n();
   const [mode, setMode] = useState<Mode>("video");
   const [modality, setModality] = useState<JumpModality>(defaultModality);
   const [file, setFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoRatio, setVideoRatio] = useState(DEFAULT_RATIO);
   const [duration, setDuration] = useState(0);
   const [current, setCurrent] = useState(0);
   const [takeoff, setTakeoff] = useState<number | null>(null);
@@ -66,12 +72,12 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
   async function onFile(selected: File | null) {
     if (!selected) return;
     if (!selected.type.startsWith("video/")) {
-      setUploadMessage("El archivo tiene que ser un vídeo.");
+      setUploadMessage(t("El archivo tiene que ser un vídeo."));
       setUploadState("error");
       return;
     }
     if (selected.size > 80 * 1024 * 1024) {
-      setUploadMessage("El vídeo supera los 80 MB. Recórtalo o baja la resolución.");
+      setUploadMessage(t("El vídeo supera los 80 MB. Recórtalo o baja la resolución."));
       setUploadState("error");
       return;
     }
@@ -80,24 +86,25 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
     setLanding(null);
     setCurrent(0);
     setDuration(0);
+    setVideoRatio(DEFAULT_RATIO);
     setVideoPath("");
     const url = URL.createObjectURL(selected);
     setVideoUrl(url);
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       setUploadState("done");
-      setUploadMessage("Modo demo: el vídeo no se sube. La medición y el análisis sí se guardan.");
+      setUploadMessage(t("Modo demo: el vídeo no se sube. La medición y el análisis sí se guardan."));
       return;
     }
 
     setUploadState("uploading");
-    setUploadMessage("Subiendo vídeo…");
+    setUploadMessage(t("Subiendo vídeo."));
     try {
       const supabase = createSupabaseBrowserClient();
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) throw new Error("Sesión no válida.");
+      if (!user) throw new Error(t("Sesión no válida."));
       const extension = selected.name.split(".").pop()?.toLowerCase() || "mp4";
       const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
       const { error } = await supabase.storage.from("jumps").upload(path, selected, {
@@ -107,13 +114,15 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
       if (error) throw error;
       setVideoPath(path);
       setUploadState("done");
-      setUploadMessage("Vídeo subido y asociado al intento.");
+      setUploadMessage(t("Vídeo subido y asociado al intento."));
     } catch (cause) {
       setUploadState("error");
       setUploadMessage(
         cause instanceof Error
-          ? `No se pudo subir el vídeo: ${cause.message}. La medición se puede guardar igualmente.`
-          : "No se pudo subir el vídeo. La medición se puede guardar igualmente.",
+          ? t("No se pudo subir el vídeo: {error}. La medición se puede guardar igualmente.", {
+              error: cause.message,
+            })
+          : t("No se pudo subir el vídeo. La medición se puede guardar igualmente."),
       );
     }
   }
@@ -142,6 +151,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
   function reset() {
     setFile(null);
     setVideoUrl(null);
+    setVideoRatio(DEFAULT_RATIO);
     setTakeoff(null);
     setLanding(null);
     setCurrent(0);
@@ -153,10 +163,19 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
     setUploadMessage("");
   }
 
+  function formatSeconds(value: number): string {
+    if (!Number.isFinite(value)) return `0${locale === "en" ? "." : ","}00 s`;
+    return `${number(value, 2, locale)} s`;
+  }
+
+  const videoStyle = videoUrl
+    ? ({ "--video-ratio": String(videoRatio) } as CSSProperties)
+    : undefined;
+
   return (
     <div className="studio-wrap">
       <div className="studio">
-        <div className="studio-tabs" role="tablist" aria-label="Método de medición">
+        <div className="studio-tabs" role="tablist" aria-label={t("Método de medición")}>
           <button
             type="button"
             role="tab"
@@ -164,7 +183,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
             className={mode === "video" ? "active" : ""}
             onClick={() => setMode("video")}
           >
-            <Film size={16} /> Medir desde vídeo
+            <Film size={16} /> {t("Medir desde vídeo")}
           </button>
           <button
             type="button"
@@ -173,7 +192,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
             className={mode === "manual" ? "active" : ""}
             onClick={() => setMode("manual")}
           >
-            <Ruler size={16} /> Introducir altura
+            <Ruler size={16} /> {t("Introducir altura")}
           </button>
         </div>
 
@@ -190,28 +209,28 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
           <input type="hidden" name="notes" value={notes} />
 
           <div className="studio-modality">
-            <span className="studio-label">Modalidad</span>
+            <span className="studio-label">{t("Modalidad")}</span>
             <div className="segmented">
               <button
                 type="button"
                 className={modality === "standing" ? "active" : ""}
                 onClick={() => setModality("standing")}
               >
-                Salto parado
+                {t("Salto parado")}
               </button>
               <button
                 type="button"
                 className={modality === "approach" ? "active" : ""}
                 onClick={() => setModality("approach")}
               >
-                Con carrerilla
+                {t("Con carrerilla")}
               </button>
             </div>
           </div>
 
           {mode === "video" ? (
             <>
-              <div className={`studio-video${videoUrl ? " has-video" : ""}`}>
+              <div className={`studio-video${videoUrl ? " has-video" : ""}`} style={videoStyle}>
                 {videoUrl ? (
                   <>
                     <video
@@ -219,8 +238,12 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                       src={videoUrl}
                       playsInline
                       onLoadedMetadata={(event) => {
-                        setDuration(event.currentTarget.duration || 0);
+                        const video = event.currentTarget;
+                        setDuration(video.duration || 0);
                         setCurrent(0);
+                        if (video.videoWidth > 0 && video.videoHeight > 0) {
+                          setVideoRatio(video.videoWidth / video.videoHeight);
+                        }
                       }}
                       onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
                     />
@@ -235,7 +258,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                       )}
                     </div>
                     <button type="button" className="video-change" onClick={reset}>
-                      Cambiar vídeo
+                      {t("Cambiar vídeo")}
                     </button>
                   </>
                 ) : (
@@ -249,10 +272,10 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                     <span className="dropzone-icon">
                       <Camera size={28} strokeWidth={1.4} />
                     </span>
-                    <strong>Graba o sube el salto</strong>
-                    <span>MP4, MOV o WebM · hasta 80 MB · cámara fija, 60 fps si puedes</span>
+                    <strong>{t("Graba o sube el salto")}</strong>
+                    <span>{t("MP4, MOV o WebM · hasta 80 MB · cámara fija, 60 fps si puedes")}</span>
                     <span className="btn btn-outline btn-sm">
-                      <Upload size={15} /> Elegir vídeo
+                      <Upload size={15} /> {t("Elegir vídeo")}
                     </span>
                   </label>
                 )}
@@ -269,7 +292,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                         step={0.001}
                         value={Math.min(current, duration || 0)}
                         onChange={(event) => seek(Number(event.target.value))}
-                        aria-label="Posición del vídeo"
+                        aria-label={t("Posición del vídeo")}
                       />
                       {takeoff !== null && duration > 0 && (
                         <span className="timeline-mark mark-takeoff" style={{ left: `${(takeoff / duration) * 100}%` }} />
@@ -283,7 +306,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                         {formatSeconds(current)} / {formatSeconds(duration)}
                       </span>
                       <div className="frame-controls">
-                        <button type="button" onClick={() => step(-1)} aria-label="Fotograma anterior">
+                        <button type="button" onClick={() => step(-1)} aria-label={t("Fotograma anterior")}>
                           <SkipBack size={15} />
                         </button>
                         <label>
@@ -295,7 +318,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                             <option value={240}>240</option>
                           </select>
                         </label>
-                        <button type="button" onClick={() => step(1)} aria-label="Fotograma siguiente">
+                        <button type="button" onClick={() => step(1)} aria-label={t("Fotograma siguiente")}>
                           <SkipForward size={15} />
                         </button>
                       </div>
@@ -305,21 +328,26 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                   <div className="mark-row">
                     <button type="button" className={`mark-btn${takeoff !== null ? " done" : ""}`} onClick={markTakeoff}>
                       <span className="mark-dot mark-dot-a" />
-                      {takeoff !== null ? `Despegue ${formatSeconds(takeoff)}` : "Marcar despegue"}
+                      {takeoff !== null
+                        ? t("Despegue {time}", { time: formatSeconds(takeoff) })
+                        : t("Marcar despegue")}
                     </button>
                     <button type="button" className={`mark-btn${landing !== null ? " done" : ""}`} onClick={markLanding}>
                       <span className="mark-dot mark-dot-b" />
-                      {landing !== null ? `Aterrizaje ${formatSeconds(landing)}` : "Marcar aterrizaje"}
+                      {landing !== null
+                        ? t("Aterrizaje {time}", { time: formatSeconds(landing) })
+                        : t("Marcar aterrizaje")}
                     </button>
                   </div>
                   <p className="mark-hint">
-                    Pausa el vídeo en el último contacto antes de despegar y en el primer contacto al
-                    caer. Usa los botones de fotograma para afinar.
+                    {t(
+                      "Pausa el vídeo en el último contacto antes de despegar y en el primer contacto al caer. Usa los botones de fotograma para afinar.",
+                    )}
                   </p>
 
                   {uploadMessage && (
                     <div className={uploadState === "error" ? "form-error" : "upload-note"}>
-                      {uploadState === "uploading" ? "Subiendo… " : null}
+                      {uploadState === "uploading" ? `${t("Subiendo.")} ` : null}
                       {uploadMessage}
                     </div>
                   )}
@@ -330,7 +358,7 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
             <div className="manual-panel">
               <div className="manual-figure">
                 <Ruler size={26} strokeWidth={1.4} />
-                <span>Altura del salto</span>
+                <span>{t("Altura del salto")}</span>
                 <div className="manual-input">
                   <input
                     type="number"
@@ -341,13 +369,14 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
                     value={manualHeight}
                     onChange={(event) => setManualHeight(event.target.value)}
                     placeholder="0.0"
-                    aria-label="Altura del salto en centímetros"
+                    aria-label={t("Altura del salto en centímetros")}
                   />
                   <span>cm</span>
                 </div>
                 <p>
-                  Úsalo solo si ya tienes la medida de una regla física o de otro sistema. Para el
-                  análisis técnico necesitamos el vídeo.
+                  {t(
+                    "Úsalo solo si ya tienes la medida de una regla física o de otro sistema. Para el análisis técnico necesitamos el vídeo.",
+                  )}
                 </p>
               </div>
             </div>
@@ -355,56 +384,59 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
 
           <div className="studio-result">
             <div className="result-height">
-              <span className="studio-label">Altura calculada</span>
+              <span className="studio-label">{t("Altura calculada")}</span>
               <div>
-                <b>{measuredHeight || (manualHeight ? Number(manualHeight) : 0) ? round1(measuredHeight || Number(manualHeight)) : "—"}</b>
+                <b>{measuredHeight || (manualHeight ? Number(manualHeight) : 0) ? round1(measuredHeight || Number(manualHeight)) : "-"}</b>
                 <span>cm</span>
               </div>
               <small>
                 {flightMs
-                  ? `${flightMs} ms de vuelo · ${modality === "standing" ? "parado" : "carrerilla"}`
+                  ? t("{ms} ms de vuelo · {modality}", {
+                      ms: flightMs,
+                      modality: modality === "standing" ? t("parado") : t("carrerilla"),
+                    })
                   : mode === "manual"
-                    ? "Entrada manual"
-                    : "Marca despegue y aterrizaje"}
+                    ? t("Entrada manual")
+                    : t("Marca despegue y aterrizaje")}
               </small>
             </div>
             <div className="result-check">
               {validVideo || validManual ? (
                 <>
-                  <Check size={16} /> Medida dentro de rango
+                  <Check size={16} /> {t("Medida dentro de rango")}
                 </>
               ) : (
                 <>
-                  <Wand2 size={16} /> Esperando una medición válida
+                  <Wand2 size={16} /> {t("Esperando una medición válida")}
                 </>
               )}
             </div>
           </div>
 
           <label className="field studio-notes">
-            <span>Notas del intento (opcional)</span>
+            <span>{t("Notas del intento (opcional)")}</span>
             <textarea
               rows={2}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              placeholder="Superficie, calzado, sensaciones, dolor…"
+              placeholder={t("Superficie, calzado, sensaciones, dolor.")}
               maxLength={600}
             />
           </label>
 
           <div className="studio-actions">
             <button type="button" className="btn btn-ghost" onClick={reset}>
-              <RotateCcw size={15} /> Reiniciar
+              <RotateCcw size={15} /> {t("Reiniciar")}
             </button>
             <button type="submit" className="btn btn-primary btn-lg" disabled={!canSubmit}>
-              Guardar salto <ArrowRight size={17} />
+              {t("Guardar salto")} <ArrowRight size={17} />
             </button>
           </div>
           {!canSubmit && (
             <p className="tiny muted studio-submit-hint">
               {mode === "video"
-                ? "Marca despegue y aterrizaje en el vídeo para guardar."
-                : "Introduce una altura entre 5 y 150 cm."}
+                ? t("Marca despegue y aterrizaje en el vídeo para guardar.")
+                : t("Introduce una altura entre 5 y 150 cm.")}
             </p>
           )}
         </form>
@@ -412,35 +444,35 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
 
       <aside className="studio-aside">
         <div className="capture-guide">
-          <p className="eyebrow">Cómo grabar</p>
-          <h2>Cuatro cosas que cambian la medida.</h2>
+          <p className="eyebrow">{t("Cómo grabar")}</p>
+          <h2>{t("Cuatro cosas que cambian la medida.")}</h2>
           <ol>
             <li>
               <span>01</span>
               <div>
-                <strong>Cámara fija y lateral</strong>
-                <p>Trípode o móvil apoyado. A la altura de la cadera. Que se vean pies y cabeza.</p>
+                <strong>{t("Cámara fija y lateral")}</strong>
+                <p>{t("Trípode o móvil apoyado. A la altura de la cadera. Que se vean pies y cabeza.")}</p>
               </div>
             </li>
             <li>
               <span>02</span>
               <div>
-                <strong>60 fps si puedes</strong>
-                <p>A 30 fps, un fotograma son 33 ms. A 60, la mitad. Más precisión, menos excusa.</p>
+                <strong>{t("60 fps si puedes")}</strong>
+                <p>{t("A 30 fps, un fotograma son 33 ms. A 60, la mitad. Más precisión, menos excusa.")}</p>
               </div>
             </li>
             <li>
               <span>03</span>
               <div>
-                <strong>Luz frontal, fondo limpio</strong>
-                <p>Contraluz y fondos con líneas cruzan la medición. Busca una pared lisa.</p>
+                <strong>{t("Luz frontal, fondo limpio")}</strong>
+                <p>{t("Contraluz y fondos con líneas cruzan la medición. Busca una pared lisa.")}</p>
               </div>
             </li>
             <li>
               <span>04</span>
               <div>
-                <strong>Misma puesta en escena</strong>
-                <p>Para comparar, repite encuadre, distancia, calzado y superficie.</p>
+                <strong>{t("Misma puesta en escena")}</strong>
+                <p>{t("Para comparar, repite encuadre, distancia, calzado y superficie.")}</p>
               </div>
             </li>
           </ol>
@@ -449,10 +481,11 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
         <div className="physics-card">
           <Flag size={18} />
           <div>
-            <strong>La cuenta que hay detrás</strong>
+            <strong>{t("La cuenta que hay detrás")}</strong>
             <p>
-              Altura = g · t² / 8. Con el tiempo entre despegue y aterrizaje, la altura sale de la
-              física, no de una estimación por píxeles.
+              {t(
+                "Altura = g · t² / 8. Con el tiempo entre despegue y aterrizaje, la altura sale de la física, no de una estimación por píxeles.",
+              )}
             </p>
           </div>
         </div>
@@ -463,9 +496,4 @@ export function MeasureStudio({ defaultModality = "standing" }: { defaultModalit
 
 function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
-}
-
-function formatSeconds(value: number): string {
-  if (!Number.isFinite(value)) return "0,00 s";
-  return `${value.toFixed(2).replace(".", ",")} s`;
 }

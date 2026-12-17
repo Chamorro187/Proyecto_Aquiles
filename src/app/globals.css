@@ -376,6 +376,24 @@ main {
   background: var(--surface-2);
 }
 
+.lang-btn {
+  width: auto;
+  min-width: 38px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+
+.lang-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .link-arrow {
   display: inline-flex;
   align-items: center;
@@ -2331,6 +2349,12 @@ main {
   color: var(--panel-ink);
 }
 
+.auth-aside-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .auth-aside-copy {
   position: relative;
   margin-block: auto;
@@ -4224,11 +4248,25 @@ main {
   place-items: center;
 }
 
+/* Fuera del flujo del grid: con width/height 100% en una pista automática el
+   track crecía hasta el tamaño intrínseco del vídeo y se veía ampliado y
+   recortado. En absoluto cabe siempre entero con object-fit: contain. */
 .studio-video video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: contain;
   background: #000;
+}
+
+.studio-video.has-video {
+  display: block;
+  width: min(100%, calc(72vh * var(--video-ratio, 1.7778)));
+  aspect-ratio: var(--video-ratio, 16 / 9);
+  margin-inline: auto;
+  background: #080b09;
 }
 
 .dropzone {
@@ -5055,15 +5093,20 @@ main {
 }
 
 .session-video {
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
   border: 1px solid var(--line);
   background: #080b09;
   min-height: 220px;
 }
 
 .session-video video {
-  width: 100%;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
   max-height: 520px;
   object-fit: contain;
 }

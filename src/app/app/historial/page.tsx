@@ -13,19 +13,22 @@ import { deleteJumpAction } from "@/app/actions/jumps";
 import { getAnalysis, listUserJumps } from "@/lib/data";
 import { JumpChart } from "@/components/jump-chart";
 import { dateLong, modalityLabel, number } from "@/lib/format";
+import { getT } from "@/lib/i18n";
 import { jumpPercentile } from "@/lib/measurement";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Historial de saltos",
-};
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("Historial de saltos") };
+}
 
 export default async function HistoryPage({
   searchParams,
 }: {
   searchParams: Promise<{ modalidad?: string; ok?: string; error?: string }>;
 }) {
+  const { locale, t } = await getT();
   const user = await requireUser("/app/historial");
   const params = await searchParams;
   const sessions = await listUserJumps(user.id);
@@ -54,45 +57,46 @@ export default async function HistoryPage({
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Registro</p>
-          <h1>Tu historial.</h1>
+          <p className="eyebrow">{t("Registro")}</p>
+          <h1>{t("Tu historial.")}</h1>
           <p className="page-sub">
-            Cada intento guardado con su altura, su tiempo de vuelo y su análisis. Sin registro no
-            hay progreso que discutir.
+            {t(
+              "Cada intento guardado con su altura, su tiempo de vuelo y su análisis. Sin registro no hay progreso que discutir.",
+            )}
           </p>
         </div>
         <div className="page-actions">
           <Link href="/app/progreso" className="btn btn-outline">
-            <Gauge size={15} /> Progreso
+            <Gauge size={15} /> {t("Progreso")}
           </Link>
           <Link href="/app/medir" className="btn btn-primary">
-            <Plus size={16} /> Medir salto
+            <Plus size={16} /> {t("Medir salto")}
           </Link>
         </div>
       </header>
 
-      {params.ok === "eliminado" && <div className="form-ok">Salto eliminado del historial.</div>}
+      {params.ok === "eliminado" && <div className="form-ok">{t("Salto eliminado del historial.")}</div>}
       {params.error && <div className="form-error">{params.error}</div>}
 
       <section className="history-summary">
         <div>
-          <span>Registros</span>
+          <span>{t("Registros")}</span>
           <strong>{visible.length}</strong>
         </div>
         <div>
-          <span>Mejor parado</span>
-          <strong>{best.standing ? `${number(best.standing, 1)} cm` : "—"}</strong>
+          <span>{t("Mejor parado")}</span>
+          <strong>{best.standing ? `${number(best.standing, 1, locale)} cm` : "—"}</strong>
         </div>
         <div>
-          <span>Mejor con carrerilla</span>
-          <strong>{best.approach ? `${number(best.approach, 1)} cm` : "—"}</strong>
+          <span>{t("Mejor con carrerilla")}</span>
+          <strong>{best.approach ? `${number(best.approach, 1, locale)} cm` : "—"}</strong>
         </div>
         <div>
-          <span>Con vídeo</span>
+          <span>{t("Con vídeo")}</span>
           <strong>{videos}</strong>
         </div>
         <div>
-          <span>Analizados</span>
+          <span>{t("Analizados")}</span>
           <strong>{[...analyses.values()].filter(Boolean).length}</strong>
         </div>
       </section>
@@ -100,18 +104,18 @@ export default async function HistoryPage({
       <section className="panel">
         <div className="panel-head">
           <div>
-            <p className="panel-kicker">Tendencia</p>
-            <h2>Altura por sesión</h2>
+            <p className="panel-kicker">{t("Tendencia")}</p>
+            <h2>{t("Altura por sesión")}</h2>
           </div>
           <div className="filter-pills">
             <Link href="/app/historial" className={!filter ? "active" : ""}>
-              Todo
+              {t("Todo")}
             </Link>
             <Link href="/app/historial?modalidad=standing" className={filter === "standing" ? "active" : ""}>
-              Parado
+              {t("Parado")}
             </Link>
             <Link href="/app/historial?modalidad=approach" className={filter === "approach" ? "active" : ""}>
-              Carrerilla
+              {t("Carrerilla")}
             </Link>
           </div>
         </div>
@@ -119,7 +123,7 @@ export default async function HistoryPage({
           <JumpChart sessions={visible} height={220} />
         ) : (
           <div className="chart-empty">
-            <span>Sin registros en esta modalidad.</span>
+            <span>{t("Sin registros en esta modalidad.")}</span>
           </div>
         )}
       </section>
@@ -127,19 +131,19 @@ export default async function HistoryPage({
       <section className="panel history-panel">
         <div className="panel-head">
           <div>
-            <p className="panel-kicker">Intentos</p>
-            <h2>Todos los registros</h2>
+            <p className="panel-kicker">{t("Intentos")}</p>
+            <h2>{t("Todos los registros")}</h2>
           </div>
-          <span className="tiny muted">{visible.length} en total</span>
+          <span className="tiny muted">{t("{n} en total", { n: visible.length })}</span>
         </div>
 
         {visible.length === 0 ? (
           <div className="empty-inline">
             <Ruler size={28} strokeWidth={1.4} />
-            <h3>Ningún salto guardado</h3>
-            <p>Mide el primero y este historial empieza a tener sentido.</p>
+            <h3>{t("Ningún salto guardado")}</h3>
+            <p>{t("Mide el primero y este historial empieza a tener sentido.")}</p>
             <Link href="/app/medir" className="btn btn-primary btn-sm">
-              Medir salto
+              {t("Medir salto")}
             </Link>
           </div>
         ) : (
@@ -147,14 +151,14 @@ export default async function HistoryPage({
             <table className="data-table history-table">
               <thead>
                 <tr>
-                  <th>Fecha</th>
-                  <th>Modalidad</th>
-                  <th>Altura</th>
-                  <th>Vuelo</th>
-                  <th>Percentil</th>
-                  <th>Fuente</th>
-                  <th>Análisis</th>
-                  <th aria-label="Acciones" />
+                  <th>{t("Fecha")}</th>
+                  <th>{t("Modalidad")}</th>
+                  <th>{t("Altura")}</th>
+                  <th>{t("Vuelo")}</th>
+                  <th>{t("Percentil")}</th>
+                  <th>{t("Fuente")}</th>
+                  <th>{t("Análisis")}</th>
+                  <th aria-label={t("Acciones")} />
                 </tr>
               </thead>
               <tbody>
@@ -162,42 +166,42 @@ export default async function HistoryPage({
                   <tr key={session.id}>
                     <td>
                       <Link href={`/app/sesiones/${session.id}`} className="table-link">
-                        {dateLong(session.measuredAt)}
+                        {dateLong(session.measuredAt, locale)}
                       </Link>
                     </td>
                     <td>
                       <span className={`badge ${session.modality === "approach" ? "badge-accent" : "badge-soft"}`}>
-                        {modalityLabel(session.modality)}
+                        {modalityLabel(session.modality, locale)}
                       </span>
                     </td>
                     <td className="numeric">
-                      <strong>{number(session.heightCm, 1)}</strong> cm
+                      <strong>{number(session.heightCm, 1, locale)}</strong> cm
                     </td>
                     <td className="numeric">{session.flightTimeMs ? `${session.flightTimeMs} ms` : "—"}</td>
                     <td className="numeric">{jumpPercentile(session.heightCm, session.modality)}</td>
                     <td>
                       <span className="table-source">
                         {session.source === "video" ? <Camera size={13} /> : <Ruler size={13} />}
-                        {session.source === "video" ? "Vídeo" : "Manual"}
+                        {session.source === "video" ? t("Vídeo") : t("Manual")}
                       </span>
                     </td>
                     <td>
                       {analyses.get(session.id) ? (
                         <span className="badge badge-verified">
-                          <Sparkles size={11} /> Listo
+                          <Sparkles size={11} /> {t("Listo")}
                         </span>
                       ) : (
-                        <span className="badge badge-soft">Sin analizar</span>
+                        <span className="badge badge-soft">{t("Sin analizar")}</span>
                       )}
                     </td>
                     <td>
                       <div className="row-actions">
-                        <Link href={`/app/sesiones/${session.id}`} className="icon-action" title="Abrir sesión">
+                        <Link href={`/app/sesiones/${session.id}`} className="icon-action" title={t("Abrir sesión")}>
                           <ArrowRight size={15} />
                         </Link>
                         <form action={deleteJumpAction}>
                           <input type="hidden" name="jumpId" value={session.id} />
-                          <button type="submit" className="icon-action danger" title="Eliminar registro">
+                          <button type="submit" className="icon-action danger" title={t("Eliminar registro")}>
                             <Trash2 size={14} />
                           </button>
                         </form>

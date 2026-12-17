@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
+import { getT } from "@/lib/i18n";
 
-export function AuthShell({
+export async function AuthShell({
   children,
   title,
   subtitle,
@@ -12,19 +14,24 @@ export function AuthShell({
   title: string;
   subtitle: string;
 }) {
+  const { t } = await getT();
   return (
     <div className="auth-page">
       <aside className="auth-aside">
         <div className="auth-aside-top">
           <Wordmark />
-          <ThemeToggle compact />
+          <div className="auth-aside-tools">
+            <LanguageToggle />
+            <ThemeToggle compact />
+          </div>
         </div>
         <div className="auth-aside-copy">
           <p className="eyebrow">Aquiles</p>
-          <h1>No hay techo. Solo récords.</h1>
+          <h1>{t("No hay techo. Solo récords.")}</h1>
           <p>
-            El salto se mide. La mejora se programa. Un sitio para saber cuánto saltas, por qué no
-            saltas más y con quién corregirlo.
+            {t(
+              "El salto se mide. La mejora se programa. Un sitio para saber cuánto saltas, por qué no saltas más y con quién corregirlo.",
+            )}
           </p>
         </div>
         <div className="auth-ruler" aria-hidden="true">
@@ -36,15 +43,15 @@ export function AuthShell({
             <span>cm</span>
           </div>
         </div>
-        <p className="auth-aside-foot">Medición · técnica · entrenadores certificados</p>
+        <p className="auth-aside-foot">{t("Medición · técnica · entrenadores certificados")}</p>
       </aside>
 
       <main className="auth-main">
         <div className="auth-main-top">
           <Link href="/" className="back-link">
-            <ArrowLeft size={15} /> Volver
+            <ArrowLeft size={15} /> {t("Volver")}
           </Link>
-          <span className="tiny muted">Proyecto Aquiles · 2026</span>
+          <span className="tiny muted">{t("Proyecto Aquiles · 2026")}</span>
         </div>
         <div className="auth-card">
           <header>

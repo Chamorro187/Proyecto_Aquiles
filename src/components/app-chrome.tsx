@@ -26,37 +26,12 @@ import {
 import type { Profile } from "@/lib/types";
 import { Wordmark } from "./wordmark";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
+import { useI18n } from "./i18n-provider";
 import { logoutAction } from "@/app/actions/auth";
 import { initials } from "@/lib/format";
 
 type NavItem = { href: string; label: string; icon: React.ElementType; exact?: boolean };
-
-const mainNav: NavItem[] = [
-  { href: "/app", label: "Principal", icon: LayoutDashboard, exact: true },
-  { href: "/app/medir", label: "Medir salto", icon: Ruler },
-  { href: "/app/historial", label: "Historial", icon: History },
-  { href: "/app/progreso", label: "Progreso", icon: TrendingUp },
-];
-
-const trainingNav: NavItem[] = [
-  { href: "/app/aprendizaje", label: "Biblioteca", icon: BookOpen },
-  { href: "/app/planes", label: "Planes", icon: Target },
-  { href: "/app/entrenadores", label: "Entrenadores", icon: Users },
-  { href: "/app/reservas", label: "Reservas", icon: CalendarCheck },
-];
-
-const accountNav: NavItem[] = [
-  { href: "/app/suscripcion", label: "Suscripción", icon: CreditCard },
-  { href: "/app/ajustes", label: "Ajustes", icon: Settings },
-];
-
-const adminNav: NavItem[] = [
-  { href: "/app/admin", label: "Resumen", icon: ShieldCheck, exact: true },
-  { href: "/app/admin/usuarios", label: "Usuarios", icon: UserCog },
-  { href: "/app/admin/entrenadores", label: "Entrenadores", icon: BadgeCheck },
-  { href: "/app/admin/pedidos", label: "Pedidos", icon: ReceiptText },
-  { href: "/app/admin/resenas", label: "Reseñas", icon: MessageSquare },
-];
 
 const labels: [string, string][] = [
   ["/app/medir", "Medir salto"],
@@ -77,13 +52,6 @@ const labels: [string, string][] = [
   ["/app/admin", "Administración"],
 ];
 
-function pageTitle(pathname: string): string {
-  for (const [prefix, label] of labels) {
-    if (pathname.startsWith(prefix)) return label;
-  }
-  return "Panel";
-}
-
 function isActive(pathname: string, item: NavItem): boolean {
   if (item.exact) return pathname === item.href;
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -99,6 +67,7 @@ export function AppChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -107,6 +76,40 @@ export function AppChrome({
 
   const isAdmin = user.role === "admin";
   const isTrainer = user.role === "trainer";
+
+  const mainNav: NavItem[] = [
+    { href: "/app", label: t("Principal"), icon: LayoutDashboard, exact: true },
+    { href: "/app/medir", label: t("Medir salto"), icon: Ruler },
+    { href: "/app/historial", label: t("Historial"), icon: History },
+    { href: "/app/progreso", label: t("Progreso"), icon: TrendingUp },
+  ];
+
+  const trainingNav: NavItem[] = [
+    { href: "/app/aprendizaje", label: t("Biblioteca"), icon: BookOpen },
+    { href: "/app/planes", label: t("Planes"), icon: Target },
+    { href: "/app/entrenadores", label: t("Entrenadores"), icon: Users },
+    { href: "/app/reservas", label: t("Reservas"), icon: CalendarCheck },
+  ];
+
+  const accountNav: NavItem[] = [
+    { href: "/app/suscripcion", label: t("Suscripción"), icon: CreditCard },
+    { href: "/app/ajustes", label: t("Ajustes"), icon: Settings },
+  ];
+
+  const adminNav: NavItem[] = [
+    { href: "/app/admin", label: t("Resumen"), icon: ShieldCheck, exact: true },
+    { href: "/app/admin/usuarios", label: t("Usuarios"), icon: UserCog },
+    { href: "/app/admin/entrenadores", label: t("Entrenadores"), icon: BadgeCheck },
+    { href: "/app/admin/pedidos", label: t("Pedidos"), icon: ReceiptText },
+    { href: "/app/admin/resenas", label: t("Reseñas"), icon: MessageSquare },
+  ];
+
+  function pageTitle(path: string): string {
+    for (const [prefix, label] of labels) {
+      if (path.startsWith(prefix)) return t(label);
+    }
+    return t("Panel");
+  }
 
   function renderNav(items: NavItem[]) {
     return items.map((item) => {
@@ -124,35 +127,35 @@ export function AppChrome({
 
   return (
     <div className="app-shell">
-      <aside className={`app-sidebar${open ? " is-open" : ""}`} aria-label="Navegación del panel">
+      <aside className={`app-sidebar${open ? " is-open" : ""}`} aria-label={t("Navegación del panel")}>
         <div className="side-top">
           <Wordmark href="/app" />
-          <button type="button" className="side-close" onClick={() => setOpen(false)} aria-label="Cerrar menú">
+          <button type="button" className="side-close" onClick={() => setOpen(false)} aria-label={t("Cerrar menú")}>
             <X size={18} />
           </button>
         </div>
         <nav className="side-nav">
           <div className="side-group">
-            <span className="side-label">Tu salto</span>
+            <span className="side-label">{t("Tu salto")}</span>
             {renderNav(mainNav)}
           </div>
           <div className="side-group">
-            <span className="side-label">Entrenar</span>
+            <span className="side-label">{t("Entrenar")}</span>
             {renderNav(trainingNav)}
           </div>
           {isTrainer && (
             <div className="side-group">
-              <span className="side-label">Profesional</span>
-              {renderNav([{ href: "/app/entrenador", label: "Panel entrenador", icon: CalendarCheck }])}
+              <span className="side-label">{t("Profesional")}</span>
+              {renderNav([{ href: "/app/entrenador", label: t("Panel entrenador"), icon: CalendarCheck }])}
             </div>
           )}
           <div className="side-group">
-            <span className="side-label">Cuenta</span>
+            <span className="side-label">{t("Cuenta")}</span>
             {renderNav(accountNav)}
           </div>
           {isAdmin && (
             <div className="side-group side-group-admin">
-              <span className="side-label">Administración</span>
+              <span className="side-label">{t("Administración")}</span>
               {renderNav(adminNav)}
             </div>
           )}
@@ -162,32 +165,33 @@ export function AppChrome({
           <div className="side-user-copy">
             <strong>{user.fullName}</strong>
             <span>
-              {user.role === "admin" ? "Administrador" : user.role === "trainer" ? "Entrenador" : "Jugador"}
+              {user.role === "admin" ? t("Administrador") : user.role === "trainer" ? t("Entrenador") : t("Jugador")}
               {pro && <b className="side-pro">PRO</b>}
             </span>
           </div>
           <form action={logoutAction}>
-            <button type="submit" className="side-logout" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <button type="submit" className="side-logout" aria-label={t("Cerrar sesión")} title={t("Cerrar sesión")}>
               <LogOut size={16} />
             </button>
           </form>
         </div>
       </aside>
 
-      {open && <button type="button" className="side-overlay" onClick={() => setOpen(false)} aria-label="Cerrar menú" />}
+      {open && <button type="button" className="side-overlay" onClick={() => setOpen(false)} aria-label={t("Cerrar menú")} />}
 
       <div className="app-main">
         <header className="app-topbar">
-          <button type="button" className="topbar-menu" onClick={() => setOpen(true)} aria-label="Abrir menú">
+          <button type="button" className="topbar-menu" onClick={() => setOpen(true)} aria-label={t("Abrir menú")}>
             <Menu size={19} />
           </button>
           <span className="topbar-title">{pageTitle(pathname)}</span>
           <div className="topbar-right">
             {!process.env.NEXT_PUBLIC_SUPABASE_URL && <span className="badge badge-pending">Demo</span>}
             {pro && <span className="pro-dot">PRO</span>}
+            <LanguageToggle />
             <ThemeToggle compact />
             <Link href="/" className="topbar-exit">
-              Ver web
+              {t("Ver web")}
             </Link>
           </div>
         </header>

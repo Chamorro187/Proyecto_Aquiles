@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "./supabase/server";
 import { createSupabaseAdminClient } from "./supabase/admin";
 import { isPro } from "./auth";
 import { enrichAnalysis } from "./ai";
+import { getLocale } from "./i18n";
 import type {
   AIAnalysis,
   AIQuota,
@@ -507,7 +508,8 @@ export async function analyzeJump(user: Profile, jump: JumpSession): Promise<AIA
   }
   const history = await listUserJumps(user.id);
   const previous = history.filter((item) => item.id !== jump.id);
-  const analysis = await enrichAnalysis(jump, user, quota, previous);
+  const locale = await getLocale();
+  const analysis = await enrichAnalysis(jump, user, quota, previous, locale);
   await saveAnalysis(analysis);
   return analysis;
 }

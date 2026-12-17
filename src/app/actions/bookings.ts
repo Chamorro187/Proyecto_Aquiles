@@ -14,6 +14,7 @@ import {
   updateBookingStatus,
 } from "@/lib/data";
 import { isDemoMode, stripeEnabled } from "@/lib/env";
+import { getT } from "@/lib/i18n";
 
 // En demo no se pasa por la ruta de API: el POST del formulario de pago
 // acabaría en /api/stripe/checkout (solo GET) y devolvería 405.
@@ -25,6 +26,7 @@ function checkoutPath(orderId: string): string {
 }
 
 export async function createBookingAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/entrenadores");
   const trainerId = String(formData.get("trainerId") ?? "");
   const scheduledAt = String(formData.get("scheduledAt") ?? "");
@@ -32,11 +34,13 @@ export async function createBookingAction(formData: FormData): Promise<void> {
 
   const trainer = await getTrainer(trainerId);
   if (!trainer || !trainer.verified || !trainer.active) {
-    redirect("/app/entrenadores?error=Entrenador%20no%20disponible");
+    redirect(`/app/entrenadores?error=${encodeURIComponent(t("Entrenador no disponible"))}`);
   }
   const when = new Date(scheduledAt);
   if (Number.isNaN(when.getTime()) || when.getTime() < Date.now() + 60 * 60 * 1000) {
-    redirect(`/app/entrenadores/${encodeURIComponent(trainerId)}?error=Elige%20una%20fecha%20v%C3%A1lida`);
+    redirect(
+      `/app/entrenadores/${encodeURIComponent(trainerId)}?error=${encodeURIComponent(t("Elige una fecha válida"))}`,
+    );
   }
 
   const booking = await createBooking(user, trainer, when.toISOString(), notes);
@@ -45,11 +49,12 @@ export async function createBookingAction(formData: FormData): Promise<void> {
 }
 
 export async function startBookingPaymentAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/reservas");
   const bookingId = String(formData.get("bookingId") ?? "");
   const booking = await getBooking(bookingId);
   if (!booking || booking.playerId !== user.id) {
-    redirect("/app/reservas?error=Reserva%20no%20encontrada");
+    redirect(`/app/reservas?error=${encodeURIComponent(t("Reserva no encontrada"))}`);
   }
   if (booking.status === "paid" || booking.status === "completed") {
     redirect("/app/reservas");
@@ -65,15 +70,18 @@ export async function startProAction(): Promise<void> {
 }
 
 export async function demoPayAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app");
   const orderId = String(formData.get("orderId") ?? "");
   if (!isDemoMode() && stripeEnabled()) {
-    redirect("/pago/cancelado?error=El%20pago%20de%20prueba%20est%C3%A1%20desactivado");
+    redirect(
+      `/pago/cancelado?error=${encodeURIComponent(t("El pago de prueba está desactivado"))}`,
+    );
   }
   const { getOrder } = await import("@/lib/data");
   const order = await getOrder(orderId);
   if (!order || order.userId !== user.id) {
-    redirect("/pago/cancelado?error=Pedido%20no%20encontrado");
+    redirect(`/pago/cancelado?error=${encodeURIComponent(t("Pedido no encontrado"))}`);
   }
   await markOrderPaid(order.id, `demo_${order.id}`, null);
   revalidatePath("/app", "layout");
@@ -81,6 +89,7 @@ export async function demoPayAction(formData: FormData): Promise<void> {
 }
 
 export async function reviewBookingAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/reservas");
   const bookingId = String(formData.get("bookingId") ?? "");
   const rating = Number(formData.get("rating") ?? 0);
@@ -88,7 +97,8 @@ export async function reviewBookingAction(formData: FormData): Promise<void> {
   try {
     await createReview(user, bookingId, rating, comment);
   } catch (cause) {
-    const message = cause instanceof Error ? cause.message : "No se pudo publicar la reseña";
+    const message =
+      cause instanceof Error ? t(cause.message) : t("No se pudo publicar la reseña");
     redirect(`/app/reservas?error=${encodeURIComponent(message)}`);
   }
   revalidatePath("/app/reservas");
@@ -97,13 +107,18 @@ export async function reviewBookingAction(formData: FormData): Promise<void> {
 }
 
 export async function completeBookingAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app");
   const bookingId = String(formData.get("bookingId") ?? "");
   const booking = await getBooking(bookingId);
-  if (!booking) redirect("/app/reservas?error=Reserva%20no%20encontrada");
+  if (!booking) {
+    redirect(`/app/reservas?error=${encodeURIComponent(t("Reserva no encontrada"))}`);
+  }
   const trainer = await getTrainerByUserId(user.id);
   const allowed = user.role === "admin" || (trainer && trainer.id === booking.trainerId);
-  if (!allowed) redirect("/app/reservas?error=No%20puedes%20cerrar%20esa%20reserva");
+  if (!allowed) {
+    redirect(`/app/reservas?error=${encodeURIComponent(t("No puedes cerrar esa reserva"))}`);
+  }
   await updateBookingStatus(booking.id, "completed");
   revalidatePath("/app/reservas");
   revalidatePath("/app/entrenador");

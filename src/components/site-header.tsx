@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ArrowUpRight, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { Wordmark } from "./wordmark";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
 import { getCurrentUser, isPro } from "@/lib/auth";
 import { logoutAction } from "@/app/actions/auth";
+import { getT } from "@/lib/i18n";
 
 function initials(name: string) {
   return name
@@ -14,18 +16,20 @@ function initials(name: string) {
 }
 
 export async function SiteHeader() {
+  const { t } = await getT();
   const user = await getCurrentUser();
   return (
     <header className="site-header">
       <div className="site-header-inner">
         <Wordmark />
-        <nav className="main-nav" aria-label="Navegación principal">
-          <Link href="/entrenadores">Entrenadores</Link>
-          <Link href="/#medicion">Medición</Link>
-          <Link href="/#aprendizaje">Aprendizaje</Link>
-          <Link href="/precios">Precios</Link>
+        <nav className="main-nav" aria-label={t("Navegación principal")}>
+          <Link href="/entrenadores">{t("Entrenadores")}</Link>
+          <Link href="/#medicion">{t("Medición")}</Link>
+          <Link href="/#aprendizaje">{t("Aprendizaje")}</Link>
+          <Link href="/precios">{t("Precios")}</Link>
         </nav>
         <div className="header-actions">
+          <LanguageToggle />
           <ThemeToggle compact />
           {user ? (
             <details className="user-menu">
@@ -37,14 +41,14 @@ export async function SiteHeader() {
               <div className="user-popover">
                 <span className="popover-email">{user.email}</span>
                 <Link href="/app">
-                  <LayoutDashboard size={16} /> Panel
+                  <LayoutDashboard size={16} /> {t("Panel")}
                 </Link>
                 <Link href="/app/ajustes">
-                  <Settings size={16} /> Ajustes
+                  <Settings size={16} /> {t("Ajustes")}
                 </Link>
                 <form action={logoutAction}>
                   <button type="submit" className="popover-button">
-                    <LogOut size={16} /> Cerrar sesión
+                    <LogOut size={16} /> {t("Cerrar sesión")}
                   </button>
                 </form>
               </div>
@@ -52,36 +56,36 @@ export async function SiteHeader() {
           ) : (
             <>
               <Link href="/acceder" className="btn btn-ghost btn-sm">
-                Entrar
+                {t("Entrar")}
               </Link>
               <Link href="/registro" className="btn btn-primary btn-sm">
-                Empezar <ArrowUpRight size={15} />
+                {t("Empezar")} <ArrowUpRight size={15} />
               </Link>
             </>
           )}
         </div>
         <details className="mobile-nav">
-          <summary aria-label="Abrir menú">
+          <summary aria-label={t("Abrir menú")}>
             <span />
             <span />
             <span />
           </summary>
           <div className="mobile-nav-panel">
-            <Link href="/entrenadores">Entrenadores</Link>
-            <Link href="/#medicion">Medición</Link>
-            <Link href="/#aprendizaje">Aprendizaje</Link>
-            <Link href="/precios">Precios</Link>
+            <Link href="/entrenadores">{t("Entrenadores")}</Link>
+            <Link href="/#medicion">{t("Medición")}</Link>
+            <Link href="/#aprendizaje">{t("Aprendizaje")}</Link>
+            <Link href="/precios">{t("Precios")}</Link>
             {user ? (
               <>
-                <Link href="/app">Ir al panel</Link>
+                <Link href="/app">{t("Ir al panel")}</Link>
                 <form action={logoutAction}>
-                  <button type="submit">Cerrar sesión</button>
+                  <button type="submit">{t("Cerrar sesión")}</button>
                 </form>
               </>
             ) : (
               <>
-                <Link href="/acceder">Entrar</Link>
-                <Link href="/registro">Crear cuenta</Link>
+                <Link href="/acceder">{t("Entrar")}</Link>
+                <Link href="/registro">{t("Crear cuenta")}</Link>
               </>
             )}
           </div>

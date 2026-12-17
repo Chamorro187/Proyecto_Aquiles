@@ -8,6 +8,7 @@ import { readDb, updateDb } from "@/lib/demo-store";
 import { setDemoSession } from "@/lib/demo-session";
 import { recordLogin } from "@/lib/activity";
 import { deliverLoginCode, emailConfigured } from "@/lib/email";
+import { getT } from "@/lib/i18n";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -22,31 +23,37 @@ function safeNext(value: string): string {
 }
 
 export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const code = String(formData.get("code") ?? "");
   if (code.replace(/\D/g, "").length !== 6) {
-    redirect("/acceder/codigo?error=El%20c%C3%B3digo%20tiene%206%20d%C3%ADgitos");
+    redirect(`/acceder/codigo?error=${encodeURIComponent(t("El código tiene 6 dígitos"))}`);
   }
 
   const result = await checkChallengeCode(code);
   if (result.status === "expired") {
-    redirect("/acceder?error=La%20verificaci%C3%B3n%20ha%20caducado.%20Entra%20de%20nuevo");
+    redirect(`/acceder?error=${encodeURIComponent(t("La verificación ha caducado. Entra de nuevo"))}`);
   }
   if (result.status === "locked") {
-    redirect("/acceder?error=Demasiados%20intentos.%20Entra%20de%20nuevo%20para%20pedir%20otro%20c%C3%B3digo");
+    redirect(
+      `/acceder?error=${encodeURIComponent(t("Demasiados intentos. Entra de nuevo para pedir otro código"))}`,
+    );
   }
   if (result.status === "invalid") {
     redirect(
-      `/acceder/codigo?error=C%C3%B3digo%20incorrecto.%20Te%20quedan%20${result.remaining}%20intentos`,
+      `/acceder/codigo?error=${encodeURIComponent(t("Código incorrecto. Te quedan {n} intentos", { n: result.remaining }))}`,
     );
   }
 
   const challenge = result.challenge;
+  if (challenge.purpose === "register") {
+    redirect(`/registro?error=${encodeURIComponent(t("La verificación ha caducado. Entra de nuevo"))}`);
+  }
 
   if (isDemoMode()) {
     const db = await readDb();
     const user = db.users.find((item) => item.id === challenge.uid);
     if (!user) {
-      redirect("/acceder?error=La%20cuenta%20ya%20no%20existe");
+      redirect(`/acceder?error=${encodeURIComponent(t("La cuenta ya no existe"))}`);
     }
     if (user.suspended) {
       redirect("/suspendido");
@@ -57,7 +64,7 @@ export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
   }
 
   if (!challenge.refreshToken) {
-    redirect("/acceder?error=La%20verificaci%C3%B3n%20ha%20caducado.%20Entra%20de%20nuevo");
+    redirect(`/acceder?error=${encodeURIComponent(t("La verificación ha caducado. Entra de nuevo"))}`);
   }
 
   const admin = createSupabaseAdminClient();
@@ -67,7 +74,7 @@ export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
     .eq("id", challenge.uid)
     .maybeSingle();
   if (!profile) {
-    redirect("/acceder?error=La%20cuenta%20ya%20no%20existe");
+    redirect(`/acceder?error=${encodeURIComponent(t("La cuenta ya no existe"))}`);
   }
   if (profile.suspended) {
     redirect("/suspendido");
@@ -78,7 +85,7 @@ export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
     refresh_token: challenge.refreshToken,
   });
   if (error) {
-    redirect("/acceder?error=La%20verificaci%C3%B3n%20ha%20caducado.%20Entra%20de%20nuevo");
+    redirect(`/acceder?error=${encodeURIComponent(t("La verificación ha caducado. Entra de nuevo"))}`);
   }
 
   await recordLogin(challenge.uid, "password");
@@ -86,9 +93,10 @@ export async function verifyTwoFactorAction(formData: FormData): Promise<void> {
 }
 
 export async function resendTwoFactorAction(): Promise<void> {
+  const { locale, t } = await getT();
   const challenge = await readChallenge();
-  if (!challenge) {
-    redirect("/acceder?error=La%20verificaci%C3%B3n%20ha%20caducado.%20Entra%20de%20nuevo");
+  if (!challenge || challenge.purpose === "register") {
+    redirect(`/acceder?error=${encodeURIComponent(t("La verificación ha caducado. Entra de nuevo"))}`);
   }
 
   const { code } = await issueChallenge({
@@ -98,12 +106,12 @@ export async function resendTwoFactorAction(): Promise<void> {
     next: challenge.next,
     refreshToken: challenge.refreshToken,
   });
-  const delivery = await deliverLoginCode(challenge.email, challenge.name, code);
+  const delivery = await deliverLoginCode(challenge.email, challenge.name, code, locale);
 
   if (!isDemoMode()) {
     if (!delivery.delivered) {
       redirect(
-        "/acceder/codigo?error=No%20se%20pudo%20enviar%20el%20correo.%20Int%C3%A9ntalo%20de%20nuevo",
+        `/acceder/codigo?error=${encodeURIComponent(t("No se pudo enviar el correo. Inténtalo de nuevo"))}`,
       );
     }
     redirect("/acceder/codigo?ok=enviado");
@@ -114,12 +122,13 @@ export async function resendTwoFactorAction(): Promise<void> {
 }
 
 export async function toggleTwoFactorAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/ajustes");
   const enabled = formData.get("enabled") === "1";
 
   if (enabled && !emailConfigured()) {
     redirect(
-      "/app/ajustes?error=Configura%20Resend%20antes%20de%20activar%20la%20verificaci%C3%B3n%20en%20dos%20pasos",
+      `/app/ajustes?error=${encodeURIComponent(t("Configura Resend antes de activar la verificación en dos pasos"))}`,
     );
   }
 
@@ -136,7 +145,7 @@ export async function toggleTwoFactorAction(formData: FormData): Promise<void> {
       .eq("id", user.id);
     if (error) {
       redirect(
-        `/app/ajustes?error=${encodeURIComponent("No se pudo guardar la verificación en dos pasos")}`,
+        `/app/ajustes?error=${encodeURIComponent(t("No se pudo guardar la verificación en dos pasos"))}`,
       );
     }
   }

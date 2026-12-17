@@ -13,19 +13,23 @@ import { requireUser } from "@/lib/auth";
 import { getAnalysis, listUserJumps } from "@/lib/data";
 import { JumpChart } from "@/components/jump-chart";
 import { dateShort, modalityLabel, number } from "@/lib/format";
+import { intlLocale } from "@/lib/i18n-shared";
+import { getT } from "@/lib/i18n";
 import { jumpPercentile } from "@/lib/measurement";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Progreso",
-};
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("Progreso") };
+}
 
 function daysBetween(a: string, b: string): number {
   return Math.max(1, Math.round((new Date(a).getTime() - new Date(b).getTime()) / 86_400_000));
 }
 
 export default async function ProgressPage() {
+  const { locale, t } = await getT();
   const user = await requireUser("/app/progreso");
   const sessions = [...(await listUserJumps(user.id))].sort(
     (a, b) => new Date(a.measuredAt).getTime() - new Date(b.measuredAt).getTime(),
@@ -72,12 +76,12 @@ export default async function ProgressPage() {
       .slice()
       .sort((a, b) => b.heightCm - a.heightCm)
       .slice(0, 1)
-      .map((session) => ({ ...session, kind: "Salto parado" })),
+      .map((session) => ({ ...session, kind: t("Salto parado") })),
     ...approach
       .slice()
       .sort((a, b) => b.heightCm - a.heightCm)
       .slice(0, 1)
-      .map((session) => ({ ...session, kind: "Con carrerilla" })),
+      .map((session) => ({ ...session, kind: t("Con carrerilla") })),
   ];
 
   const first = sessions[0] ?? null;
@@ -99,25 +103,26 @@ export default async function ProgressPage() {
       <div className="page">
         <header className="page-head">
           <div>
-            <p className="eyebrow">Progreso</p>
-            <h1>Sin datos no hay tendencia.</h1>
+            <p className="eyebrow">{t("Progreso")}</p>
+            <h1>{t("Sin datos no hay tendencia.")}</h1>
             <p className="page-sub">
-              Mide tu primer salto y esta pantalla empieza a trabajar: medias, mejores marcas y
-              evolución por modalidad.
+              {t(
+                "Mide tu primer salto y esta pantalla empieza a trabajar: medias, mejores marcas y evolución por modalidad.",
+              )}
             </p>
           </div>
           <div className="page-actions">
             <Link href="/app/medir" className="btn btn-primary">
-              Medir mi primer salto
+              {t("Medir mi primer salto")}
             </Link>
           </div>
         </header>
         <div className="empty-state">
           <Ruler size={30} strokeWidth={1.4} />
-          <h3>El progreso empieza con una medida.</h3>
-          <p>Tres saltos en dos semanas bastan para ver si el trabajo está funcionando.</p>
+          <h3>{t("El progreso empieza con una medida.")}</h3>
+          <p>{t("Tres saltos en dos semanas bastan para ver si el trabajo está funcionando.")}</p>
           <Link href="/app/medir" className="btn btn-primary">
-            Ir al estudio
+            {t("Ir al estudio")}
           </Link>
         </div>
       </div>
@@ -128,19 +133,21 @@ export default async function ProgressPage() {
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Progreso</p>
-          <h1>La curva, sin adornos.</h1>
+          <p className="eyebrow">{t("Progreso")}</p>
+          <h1>{t("La curva, sin adornos.")}</h1>
           <p className="page-sub">
-            {sessions.length} registros en {spanDays || 1} días. Comparativas por modalidad, mejores
-            marcas y volumen mensual.
+            {t(
+              "{count} registros en {days} días. Comparativas por modalidad, mejores marcas y volumen mensual.",
+              { count: sessions.length, days: spanDays || 1 },
+            )}
           </p>
         </div>
         <div className="page-actions">
           <Link href="/app/historial" className="btn btn-outline">
-            Ver historial
+            {t("Ver historial")}
           </Link>
           <Link href="/app/medir" className="btn btn-primary">
-            Nuevo salto
+            {t("Nuevo salto")}
           </Link>
         </div>
       </header>
@@ -148,80 +155,82 @@ export default async function ProgressPage() {
       <section className="progress-kpis">
         <article className="progress-kpi">
           <span>
-            <Flame size={14} /> Mejor parado
+            <Flame size={14} /> {t("Mejor parado")}
           </span>
-          <strong>{bestStanding ? number(bestStanding, 1) : "—"}<small>cm</small></strong>
+          <strong>{bestStanding ? number(bestStanding, 1, locale) : "—"}<small>cm</small></strong>
           <em className={gainStanding !== null && gainStanding >= 0 ? "up" : "down"}>
             {gainStanding !== null ? (
               <>
                 {gainStanding >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
                 {gainStanding >= 0 ? "+" : ""}
-                {number(gainStanding, 1)} cm desde el primero
+                {number(gainStanding, 1, locale)} cm {t("desde el primero")}
               </>
             ) : (
-              "Necesitas dos registros"
+              t("Necesitas dos registros")
             )}
           </em>
         </article>
         <article className="progress-kpi">
           <span>
-            <Flame size={14} /> Mejor con carrerilla
+            <Flame size={14} /> {t("Mejor con carrerilla")}
           </span>
-          <strong>{bestApproach ? number(bestApproach, 1) : "—"}<small>cm</small></strong>
+          <strong>{bestApproach ? number(bestApproach, 1, locale) : "—"}<small>cm</small></strong>
           <em className={gainApproach !== null && gainApproach >= 0 ? "up" : "down"}>
             {gainApproach !== null ? (
               <>
                 {gainApproach >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
                 {gainApproach >= 0 ? "+" : ""}
-                {number(gainApproach, 1)} cm desde el primero
+                {number(gainApproach, 1, locale)} cm {t("desde el primero")}
               </>
             ) : (
-              "Necesitas dos registros"
+              t("Necesitas dos registros")
             )}
           </em>
         </article>
         <article className="progress-kpi">
           <span>
-            <LineChart size={14} /> Media 30 días
+            <LineChart size={14} /> {t("Media 30 días")}
           </span>
-          <strong>{avg30 !== null ? number(avg30, 1) : "—"}<small>cm</small></strong>
+          <strong>{avg30 !== null ? number(avg30, 1, locale) : "—"}<small>cm</small></strong>
           <em className={avg30 !== null && avgPrev !== null && avg30 >= avgPrev ? "up" : ""}>
             {avg30 !== null && avgPrev !== null
-              ? `${avg30 >= avgPrev ? "+" : ""}${number(avg30 - avgPrev, 1)} cm vs. 30 días previos`
-              : "Sin periodo comparable"}
+              ? `${avg30 >= avgPrev ? "+" : ""}${number(avg30 - avgPrev, 1, locale)} cm ${t("vs. 30 días previos")}`
+              : t("Sin periodo comparable")}
           </em>
         </article>
         <article className="progress-kpi">
           <span>
-            <Sparkles size={14} /> Análisis realizados
+            <Sparkles size={14} /> {t("Análisis realizados")}
           </span>
-          <strong>{analyzed.size}<small>de {sessions.length}</small></strong>
-          <em>{sessions.length - analyzed.size} saltos sin diagnóstico</em>
+          <strong>{analyzed.size}<small>{t("de {n}", { n: sessions.length })}</small></strong>
+          <em>{t("{n} saltos sin diagnóstico", { n: sessions.length - analyzed.size })}</em>
         </article>
       </section>
 
       <section className="panel">
         <div className="panel-head">
           <div>
-            <p className="panel-kicker">Tendencia completa</p>
-            <h2>Altura por sesión</h2>
+            <p className="panel-kicker">{t("Tendencia completa")}</p>
+            <h2>{t("Altura por sesión")}</h2>
           </div>
           <div className="chart-legend">
             <span>
-              <i className="dot dot-accent" /> Carrerilla
+              <i className="dot dot-accent" /> {t("Carrerilla")}
             </span>
             <span>
-              <i className="dot dot-blue" /> Parado
+              <i className="dot dot-blue" /> {t("Parado")}
             </span>
           </div>
         </div>
         <JumpChart sessions={sessions} height={280} />
         <div className="panel-foot">
           <span>
-            Primer registro: {first ? dateShort(first.measuredAt) : "—"} · Último:{" "}
-            {last ? dateShort(last.measuredAt) : "—"}
+            {t("Primer registro: {first} · Último: {last}", {
+              first: first ? dateShort(first.measuredAt, locale) : "—",
+              last: last ? dateShort(last.measuredAt, locale) : "—",
+            })}
           </span>
-          <span>{sessions.length} saltos</span>
+          <span>{t("{n} saltos", { n: sessions.length })}</span>
         </div>
       </section>
 
@@ -229,8 +238,8 @@ export default async function ProgressPage() {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <p className="panel-kicker">Récords</p>
-              <h2>Mejores marcas</h2>
+              <p className="panel-kicker">{t("Récords")}</p>
+              <h2>{t("Mejores marcas")}</h2>
             </div>
             <Award size={19} className="panel-icon" />
           </div>
@@ -239,23 +248,23 @@ export default async function ProgressPage() {
               <Link key={pb.id} href={`/app/sesiones/${pb.id}`} className="pb-row">
                 <div>
                   <span className="badge badge-soft">{pb.kind}</span>
-                  <strong>{number(pb.heightCm, 1)} cm</strong>
+                  <strong>{number(pb.heightCm, 1, locale)} cm</strong>
                 </div>
                 <div>
-                  <span>{dateShort(pb.measuredAt)}</span>
-                  <em>percentil {jumpPercentile(pb.heightCm, pb.modality)}</em>
+                  <span>{dateShort(pb.measuredAt, locale)}</span>
+                  <em>{t("percentil {n}", { n: jumpPercentile(pb.heightCm, pb.modality) })}</em>
                 </div>
               </Link>
             ))}
-            {personalBests.length === 0 && <p className="small muted">Todavía sin registros.</p>}
+            {personalBests.length === 0 && <p className="small muted">{t("Todavía sin registros.")}</p>}
           </div>
         </section>
 
         <section className="panel">
           <div className="panel-head">
             <div>
-              <p className="panel-kicker">Volumen</p>
-              <h2>Últimos meses</h2>
+              <p className="panel-kicker">{t("Volumen")}</p>
+              <h2>{t("Últimos meses")}</h2>
             </div>
             <CalendarRange size={19} className="panel-icon" />
           </div>
@@ -265,7 +274,7 @@ export default async function ProgressPage() {
               return (
                 <div key={key} className="month-row">
                   <span>
-                    {new Intl.DateTimeFormat("es-ES", { month: "short", year: "2-digit" })
+                    {new Intl.DateTimeFormat(intlLocale(locale), { month: "short", year: "2-digit" })
                       .format(new Date(`${key}-02`))
                       .replace(".", "")}
                   </span>
@@ -273,7 +282,7 @@ export default async function ProgressPage() {
                     <span style={{ width: `${(value.count / max) * 100}%` }} />
                   </div>
                   <span className="numeric">
-                    {value.count} · {number(value.sum / value.count, 1)} cm
+                    {value.count} · {number(value.sum / value.count, 1, locale)} cm
                   </span>
                 </div>
               );
@@ -285,19 +294,19 @@ export default async function ProgressPage() {
       <section className="panel">
         <div className="panel-head">
           <div>
-            <p className="panel-kicker">Comparativa</p>
-            <h2>Las dos modalidades</h2>
+            <p className="panel-kicker">{t("Comparativa")}</p>
+            <h2>{t("Las dos modalidades")}</h2>
           </div>
         </div>
         <div className="modality-compare">
           {[
-            { label: "Salto parado", items: standing, best: bestStanding, gain: gainStanding },
-            { label: "Con carrerilla", items: approach, best: bestApproach, gain: gainApproach },
+            { label: t("Salto parado"), items: standing, best: bestStanding, gain: gainStanding },
+            { label: t("Con carrerilla"), items: approach, best: bestApproach, gain: gainApproach },
           ].map((row) => (
             <div key={row.label} className="modality-row">
               <div>
                 <strong>{row.label}</strong>
-                <span>{row.items.length} registros</span>
+                <span>{t("{n} registros", { n: row.items.length })}</span>
               </div>
               <div className="modality-bar">
                 <span
@@ -307,17 +316,20 @@ export default async function ProgressPage() {
                 />
               </div>
               <div className="modality-numbers">
-                <strong>{row.best ? number(row.best, 1) : "—"} cm</strong>
+                <strong>{row.best ? number(row.best, 1, locale) : "—"} cm</strong>
                 <span>
-                  {row.gain !== null ? `${row.gain >= 0 ? "+" : ""}${number(row.gain, 1)} cm` : "sin tendencia"}
+                  {row.gain !== null
+                    ? `${row.gain >= 0 ? "+" : ""}${number(row.gain, 1, locale)} cm`
+                    : t("sin tendencia")}
                 </span>
               </div>
             </div>
           ))}
         </div>
         <p className="profile-fineprint">
-          La comparación usa tu propio historial. Los percentiles son orientativos y no sustituyen
-          una valoración física ni médica.
+          {t(
+            "La comparación usa tu propio historial. Los percentiles son orientativos y no sustituyen una valoración física ni médica.",
+          )}
         </p>
       </section>
     </div>

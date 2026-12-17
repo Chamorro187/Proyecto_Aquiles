@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { toggleLessonProgress, togglePlanWeek } from "@/lib/data";
 import { isDemoMode } from "@/lib/env";
+import { getT } from "@/lib/i18n";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { readDb, updateDb } from "@/lib/demo-store";
 
@@ -33,18 +34,23 @@ export async function togglePlanWeekAction(formData: FormData): Promise<void> {
 }
 
 export async function changePasswordAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/ajustes");
   const current = String(formData.get("currentPassword") ?? "");
   const next = String(formData.get("newPassword") ?? "");
   if (next.length < 8) {
-    redirect("/app/ajustes?error=La%20nueva%20contrase%C3%B1a%20necesita%208%20caracteres");
+    redirect(
+      `/app/ajustes?error=${encodeURIComponent(t("La nueva contraseña necesita 8 caracteres"))}`,
+    );
   }
 
   if (isDemoMode()) {
     const db = await readDb();
     const stored = db.users.find((item) => item.id === user.id);
     if (!stored || stored.password !== current) {
-      redirect("/app/ajustes?error=La%20contrase%C3%B1a%20actual%20no%20coincide");
+      redirect(
+        `/app/ajustes?error=${encodeURIComponent(t("La contraseña actual no coincide"))}`,
+      );
     }
     await updateDb((data) => {
       const target = data.users.find((item) => item.id === user.id);
@@ -56,7 +62,7 @@ export async function changePasswordAction(formData: FormData): Promise<void> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password: next });
   if (error) {
-    redirect(`/app/ajustes?error=${encodeURIComponent(error.message)}`);
+    redirect(`/app/ajustes?error=${encodeURIComponent(t(error.message))}`);
   }
   redirect("/app/ajustes?ok=password");
 }

@@ -1,4 +1,9 @@
-export function GoogleButton({ label = "Continuar con Google" }: { label?: string }) {
+"use client";
+
+import { useI18n } from "./i18n-provider";
+
+export function GoogleButton({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <a href="/api/auth/google" className="btn btn-google btn-lg btn-block">
       <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -19,7 +24,7 @@ export function GoogleButton({ label = "Continuar con Google" }: { label?: strin
           d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
         />
       </svg>
-      <span>{label}</span>
+      <span>{label ?? t("Continuar con Google")}</span>
     </a>
   );
 }

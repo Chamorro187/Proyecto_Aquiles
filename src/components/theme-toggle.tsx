@@ -2,8 +2,10 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useI18n } from "./i18n-provider";
 
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n();
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -27,8 +29,8 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
       type="button"
       className={compact ? "icon-btn" : "icon-btn theme-toggle"}
       onClick={toggle}
-      aria-label={theme === "dark" ? "Activar modo claro" : "Activar modo oscuro"}
-      title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
+      aria-label={theme === "dark" ? t("Activar modo claro") : t("Activar modo oscuro")}
+      title={theme === "dark" ? t("Modo claro") : t("Modo oscuro")}
     >
       {theme === "dark" ? <Sun size={18} strokeWidth={1.8} /> : <Moon size={18} strokeWidth={1.8} />}
     </button>

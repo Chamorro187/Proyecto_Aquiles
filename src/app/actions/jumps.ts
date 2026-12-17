@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { analyzeJump, createJump, deleteJump, getJump, updateProfile } from "@/lib/data";
+import { getT } from "@/lib/i18n";
 import type { JumpModality, Level } from "@/lib/types";
 
 export async function createJumpAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/medir");
   const modality = String(formData.get("modality") ?? "standing") as JumpModality;
   const source = String(formData.get("source") ?? "manual") as "video" | "manual";
@@ -16,17 +18,24 @@ export async function createJumpAction(formData: FormData): Promise<void> {
   const notes = String(formData.get("notes") ?? "").trim().slice(0, 600);
   const videoPath = String(formData.get("videoPath") ?? "").trim() || null;
 
+  const fail = (message: string): never => {
+    redirect(`/app/medir?error=${encodeURIComponent(message)}`);
+  };
+
   if (modality !== "standing" && modality !== "approach") {
-    redirect("/app/medir?error=Modalidad%20no%20v%C3%A1lida");
+    fail(t("Modalidad no válida"));
   }
   if (!Number.isFinite(heightCm) || heightCm < 5 || heightCm > 150) {
-    redirect("/app/medir?error=La%20altura%20debe%20estar%20entre%205%20y%20150%20cm");
+    fail(t("La altura debe estar entre 5 y 150 cm"));
   }
-  if (flightTimeMs !== null && (!Number.isFinite(flightTimeMs) || flightTimeMs < 120 || flightTimeMs > 1500)) {
-    redirect("/app/medir?error=Tiempo%20de%20vuelo%20fuera%20de%20rango");
+  if (
+    flightTimeMs !== null &&
+    (!Number.isFinite(flightTimeMs) || flightTimeMs < 120 || flightTimeMs > 1500)
+  ) {
+    fail(t("Tiempo de vuelo fuera de rango"));
   }
   if (source === "video" && !flightTimeMs) {
-    redirect("/app/medir?error=Falta%20marcar%20el%20despegue%20y%20el%20aterrizaje");
+    fail(t("Falta marcar el despegue y el aterrizaje"));
   }
 
   const jump = await createJump(user.id, {
@@ -43,16 +52,20 @@ export async function createJumpAction(formData: FormData): Promise<void> {
 }
 
 export async function analyzeJumpAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app");
   const id = String(formData.get("jumpId") ?? "");
   const jump = await getJump(id, user);
-  if (!jump) redirect("/app/historial?error=Salto%20no%20encontrado");
+  if (!jump) {
+    redirect(`/app/historial?error=${encodeURIComponent(t("Salto no encontrado"))}`);
+  }
 
   let error: string | null = null;
   try {
     await analyzeJump(user, jump);
   } catch (cause) {
-    error = cause instanceof Error ? cause.message : "No se pudo completar el análisis";
+    error =
+      cause instanceof Error ? t(cause.message) : t("No se pudo completar el análisis");
   }
   revalidatePath(`/app/sesiones/${id}`);
   revalidatePath("/app");
@@ -72,19 +85,24 @@ export async function deleteJumpAction(formData: FormData): Promise<void> {
 }
 
 export async function updateProfileAction(formData: FormData): Promise<void> {
+  const { t } = await getT();
   const user = await requireUser("/app/ajustes");
   const fullName = String(formData.get("fullName") ?? "").trim();
   const heightRaw = String(formData.get("heightCm") ?? "");
   const level = String(formData.get("level") ?? "") as Level;
   const goal = String(formData.get("goal") ?? "").trim();
 
-  if (fullName.length < 2) redirect("/app/ajustes?error=Nombre%20demasiado%20corto");
+  const fail = (message: string): never => {
+    redirect(`/app/ajustes?error=${encodeURIComponent(message)}`);
+  };
+
+  if (fullName.length < 2) fail(t("Nombre demasiado corto"));
   if (!["Principiante", "Intermedio", "Avanzado"].includes(level)) {
-    redirect("/app/ajustes?error=Nivel%20no%20v%C3%A1lido");
+    fail(t("Nivel no válido"));
   }
   const heightCm = heightRaw ? Number(heightRaw) : null;
   if (heightCm !== null && (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250)) {
-    redirect("/app/ajustes?error=Altura%20fuera%20de%20rango");
+    fail(t("Altura fuera de rango"));
   }
 
   await updateProfile(user.id, {

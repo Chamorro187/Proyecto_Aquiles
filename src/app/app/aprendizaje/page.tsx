@@ -9,18 +9,21 @@ import {
 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { listLessonProgress, listLessons } from "@/lib/data";
+import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Biblioteca",
-};
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("Biblioteca") };
+}
 
 export default async function LearningPage({
   searchParams,
 }: {
   searchParams: Promise<{ nivel?: string; categoria?: string }>;
 }) {
+  const { t } = await getT();
   const user = await requireUser("/app/aprendizaje");
   const params = await searchParams;
   const [lessons, completed] = await Promise.all([listLessons(), listLessonProgress(user.id)]);
@@ -40,20 +43,21 @@ export default async function LearningPage({
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Aprendizaje</p>
-          <h1>La técnica, por escrito.</h1>
+          <p className="eyebrow">{t("Aprendizaje")}</p>
+          <h1>{t("La técnica, por escrito.")}</h1>
           <p className="page-sub">
-            Ocho lecciones cortas por nivel. Cada una termina con una tarea que se puede medir. Marca
-            la lección como leída cuando la hayas probado en pista.
+            {t(
+              "Ocho lecciones cortas por nivel. Cada una termina con una tarea que se puede medir. Marca la lección como leída cuando la hayas probado en pista.",
+            )}
           </p>
         </div>
         <div className="page-actions">
           <Link href="/app/planes" className="btn btn-outline">
-            <Target size={15} /> Ver planes
+            <Target size={15} /> {t("Ver planes")}
           </Link>
           {nextLesson && (
             <Link href={`/app/aprendizaje/${nextLesson.slug}`} className="btn btn-primary">
-              Continuar <ArrowRight size={15} />
+              {t("Continuar")} <ArrowRight size={15} />
             </Link>
           )}
         </div>
@@ -61,9 +65,9 @@ export default async function LearningPage({
 
       <section className="learning-progress">
         <div>
-          <span>Progreso de la biblioteca</span>
+          <span>{t("Progreso de la biblioteca")}</span>
           <strong>
-            {completed.length} de {lessons.length} lecciones
+            {t("{done} de {total} lecciones", { done: completed.length, total: lessons.length })}
           </strong>
         </div>
         <div className="progress-track">
@@ -74,7 +78,7 @@ export default async function LearningPage({
 
       <div className="filter-pills learning-filters">
         <Link href="/app/aprendizaje" className={!params.nivel && !params.categoria ? "active" : ""}>
-          Todo
+          {t("Todo")}
         </Link>
         {levels.map((level) => (
           <Link
@@ -82,7 +86,7 @@ export default async function LearningPage({
             href={`/app/aprendizaje?nivel=${encodeURIComponent(level)}`}
             className={params.nivel === level ? "active" : ""}
           >
-            {level}
+            {t(level)}
           </Link>
         ))}
         {categories.map((category) => (
@@ -91,13 +95,13 @@ export default async function LearningPage({
             href={`/app/aprendizaje?categoria=${encodeURIComponent(category)}`}
             className={params.categoria === category ? "active" : ""}
           >
-            {category}
+            {t(category)}
           </Link>
         ))}
       </div>
 
       <div className="library-grid">
-        {visible.map((lesson, index) => {
+        {visible.map((lesson) => {
           const done = completed.includes(lesson.slug);
           return (
             <Link
@@ -108,23 +112,23 @@ export default async function LearningPage({
               <div className="library-card-top">
                 <span className="library-number">{String(lesson.position).padStart(2, "0")}</span>
                 <div className="library-badges">
-                  <span className="badge badge-soft">{lesson.level}</span>
-                  <span className="badge badge-soft">{lesson.category}</span>
+                  <span className="badge badge-soft">{t(lesson.level)}</span>
+                  <span className="badge badge-soft">{t(lesson.category)}</span>
                 </div>
                 {done && (
-                  <span className="library-check" title="Completada">
+                  <span className="library-check" title={t("Completada")}>
                     <Check size={14} />
                   </span>
                 )}
               </div>
-              <h3>{lesson.title}</h3>
-              <p>{lesson.summary}</p>
+              <h3>{t(lesson.title)}</h3>
+              <p>{t(lesson.summary)}</p>
               <div className="library-foot">
                 <span>
                   <BookOpen size={13} /> {lesson.minutes} min
                 </span>
                 <span className="library-open">
-                  {done ? "Repasar" : "Abrir"} <ChevronRight size={14} />
+                  {done ? t("Repasar") : t("Abrir")} <ChevronRight size={14} />
                 </span>
               </div>
             </Link>
@@ -135,10 +139,10 @@ export default async function LearningPage({
       {visible.length === 0 && (
         <div className="empty-state">
           <GraduationCap size={28} strokeWidth={1.4} />
-          <h3>Nada con esos filtros.</h3>
-          <p>Prueba a quitar el nivel o la categoría.</p>
+          <h3>{t("Nada con esos filtros.")}</h3>
+          <p>{t("Prueba a quitar el nivel o la categoría.")}</p>
           <Link href="/app/aprendizaje" className="btn btn-outline">
-            Ver todo
+            {t("Ver todo")}
           </Link>
         </div>
       )}
@@ -146,10 +150,11 @@ export default async function LearningPage({
       <div className="library-note">
         <GraduationCap size={22} />
         <div>
-          <strong>Leer no es entrenar.</strong>
+          <strong>{t("Leer no es entrenar.")}</strong>
           <p>
-            Cada lección es una dosis corta: un concepto y una tarea. Si la tarea no cabe en tu
-            sesión de hoy, no la metas. Programa el trabajo antes de sumar volumen.
+            {t(
+              "Cada lección es una dosis corta: un concepto y una tarea. Si la tarea no cabe en tu sesión de hoy, no la metas. Programa el trabajo antes de sumar volumen.",
+            )}
           </p>
         </div>
       </div>

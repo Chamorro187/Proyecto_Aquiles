@@ -1,5 +1,6 @@
 import "server-only";
 import { buildLocalAnalysis } from "./analysis";
+import type { Locale } from "./i18n-shared";
 import type { AIAnalysis, AIQuota, Finding, JumpSession, Profile } from "./types";
 
 type ModelPayload = {
@@ -23,8 +24,9 @@ export async function enrichAnalysis(
   profile: Profile,
   quota: AIQuota,
   history: JumpSession[],
+  locale: Locale = "es",
 ): Promise<AIAnalysis> {
-  const local = buildLocalAnalysis(jump, profile, quota, history);
+  const local = buildLocalAnalysis(jump, profile, quota, history, locale);
   const key = process.env.OPENAI_API_KEY;
   if (!key) return local;
 
@@ -53,7 +55,9 @@ export async function enrichAnalysis(
           {
             role: "system",
             content:
-              "Eres analista de salto vertical y fuerza aplicada. Escribes en español, en tono técnico y directo, sin promesas médicas. " +
+              "Eres analista de salto vertical y fuerza aplicada. Escribes en " +
+              (locale === "en" ? "inglés" : "español") +
+              ", en tono técnico y directo, sin promesas médicas. " +
               "Recibes métricas verificadas y devuelves SOLO JSON con: summary (máx. 70 palabras), score (0-100), " +
               "findings (2-4 objetos con area, severity alta|media|baja, title, detail) y recommendations (3 objetos con title, detail, drill). " +
               "No inventes datos de vídeo que no aparezcan. Si la medición es incoherente, dilo y pide repetirla.",

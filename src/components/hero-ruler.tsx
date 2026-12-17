@@ -2,24 +2,26 @@
 
 import { useState } from "react";
 import { jumpPercentile } from "@/lib/measurement";
+import { useI18n } from "./i18n-provider";
 
 export function HeroRuler() {
+  const { t } = useI18n();
   const [value, setValue] = useState(52.5);
   const percentile = jumpPercentile(value, "approach");
   const verdict =
     value >= 60
-      ? "Nivel competitivo. Toca ordenar la carrera y sostener el bloqueo."
+      ? t("Nivel competitivo. Toca ordenar la carrera y sostener el bloqueo.")
       : value >= 48
-        ? "Buen salto. El siguiente centímetro está en la técnica, no en más carga."
+        ? t("Buen salto. El siguiente centímetro está en la técnica, no en más carga.")
         : value >= 38
-          ? "Base sólida. Prioriza aterrizaje y despegue antes de sumar volumen."
-          : "Empieza por medir bien y construir tobillo. Sin prisa."
+          ? t("Base sólida. Prioriza aterrizaje y despegue antes de sumar volumen.")
+          : t("Empieza por medir bien y construir tobillo. Sin prisa.");
 
   return (
-    <div className="hero-ruler" aria-label="Demostración interactiva de la regla digital">
+    <div className="hero-ruler" aria-label={t("Demostración interactiva de la regla digital")}>
       <div className="ruler-head">
-        <span>Regla digital</span>
-        <span className="ruler-mode">carrera · cm</span>
+        <span>{t("Regla digital")}</span>
+        <span className="ruler-mode">{t("carrera · cm")}</span>
       </div>
 
       <div className="ruler-stage">
@@ -59,7 +61,7 @@ export function HeroRuler() {
       </div>
 
       <label className="ruler-control">
-        <span>Mueve la marca y mira dónde caes</span>
+        <span>{t("Mueve la marca y mira dónde caes")}</span>
         <input
           type="range"
           min={20}
@@ -67,7 +69,7 @@ export function HeroRuler() {
           step={0.5}
           value={value}
           onChange={(event) => setValue(Number(event.target.value))}
-          aria-label="Altura de salto en centímetros"
+          aria-label={t("Altura de salto en centímetros")}
         />
         <span className="ruler-control-range" aria-hidden="true">
           <span>20</span>
@@ -78,7 +80,7 @@ export function HeroRuler() {
       <div className="ruler-readout">
         <div className="ruler-percentile">
           <b>{percentile}</b>
-          <span>percentil</span>
+          <span>{t("percentil")}</span>
         </div>
         <p>{verdict}</p>
       </div>

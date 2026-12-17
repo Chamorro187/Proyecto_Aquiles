@@ -7,6 +7,8 @@ const DEMO_COOKIE = "aq_2fa_demo";
 const MAX_AGE = 60 * 10;
 const MAX_ATTEMPTS = 5;
 
+export type TwoFactorPurpose = "login" | "register";
+
 export type TwoFactorChallenge = {
   uid: string;
   email: string;
@@ -15,6 +17,8 @@ export type TwoFactorChallenge = {
   codeHash: string;
   exp: number;
   attempts: number;
+  /** login = segundo factor; register = verificación del correo al crear la cuenta. */
+  purpose?: TwoFactorPurpose;
   /** Token de refresco de Supabase para abrir la sesión cuando se confirma el código. */
   refreshToken?: string;
 };
@@ -24,6 +28,7 @@ export type ChallengeInput = {
   email: string;
   name: string;
   next: string;
+  purpose?: TwoFactorPurpose;
   refreshToken?: string;
 };
 
@@ -70,6 +75,7 @@ function decode(value: string | undefined): TwoFactorChallenge | null {
       typeof parsed?.codeHash !== "string" ||
       typeof parsed?.exp !== "number" ||
       typeof parsed?.attempts !== "number" ||
+      (parsed?.purpose !== undefined && parsed.purpose !== "login" && parsed.purpose !== "register") ||
       (parsed?.refreshToken !== undefined && typeof parsed?.refreshToken !== "string")
     ) {
       return null;
@@ -105,6 +111,7 @@ export async function issueChallenge(input: ChallengeInput): Promise<{ code: str
     codeHash: hash(input.uid, code),
     exp: Date.now() + MAX_AGE * 1000,
     attempts: 0,
+    purpose: input.purpose ?? "login",
     ...(input.refreshToken ? { refreshToken: input.refreshToken } : {}),
   };
   await save(challenge);

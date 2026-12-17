@@ -4,71 +4,79 @@ import { AuthShell } from "@/components/auth-shell";
 import { GoogleButton } from "@/components/google-button";
 import { registerAction } from "@/app/actions/auth";
 import { googleEnabled } from "@/lib/google";
+import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("Crear cuenta") };
+}
 
 export default async function RegisterPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  const { t } = await getT();
   const params = await searchParams;
   const google = googleEnabled();
   return (
-    <AuthShell title="Cinco minutos y un salto." subtitle="Crear cuenta">
+    <AuthShell title={t("Cinco minutos y un salto.")} subtitle={t("Crear cuenta")}>
       {params.error && <div className="form-error">{params.error}</div>}
       {google && (
         <>
-          <GoogleButton label="Registrarme con Google" />
+          <GoogleButton label={t("Registrarme con Google")} />
           <div className="auth-divider">
-            <span>o con tu correo</span>
+            <span>{t("o con tu correo")}</span>
           </div>
         </>
       )}
       <form action={registerAction} className="form-grid">
         <label className="field">
-          <span>Nombre y apellidos</span>
+          <span>{t("Nombre y apellidos")}</span>
           <input
             type="text"
             name="fullName"
             autoComplete="name"
             required
             minLength={2}
-            placeholder="Cómo quieres aparecer"
+            placeholder={t("Cómo quieres aparecer")}
           />
         </label>
         <label className="field">
-          <span>Correo</span>
+          <span>{t("Correo")}</span>
           <input type="email" name="email" autoComplete="email" required placeholder="tu@correo.com" />
         </label>
         <label className="field">
-          <span>Contraseña</span>
+          <span>{t("Contraseña")}</span>
           <input
             type="password"
             name="password"
             autoComplete="new-password"
             required
             minLength={8}
-            placeholder="Mínimo 8 caracteres"
+            placeholder={t("Mínimo 8 caracteres")}
           />
         </label>
         <label className="checkbox">
           <input type="checkbox" name="accepted" required />
           <span>
-            Acepto las condiciones y el tratamiento de mis datos y vídeos para el análisis del
-            salto. Puedo eliminar mis registros desde ajustes.
+            {t(
+              "Acepto las condiciones y el tratamiento de mis datos y vídeos para el análisis del salto. Puedo eliminar mis registros desde ajustes.",
+            )}
           </span>
         </label>
         <button type="submit" className="btn btn-primary btn-lg btn-block">
-          Crear cuenta <Arrow size={17} />
+          {t("Crear cuenta")} <Arrow size={17} />
         </button>
         <p className="field-hint">
-          Gratis. Sin tarjeta. El plan Base incluye 3 análisis técnicos al mes.
+          {t("Gratis. Sin tarjeta. El plan Base incluye 3 análisis técnicos al mes.")}
         </p>
       </form>
 
       <p className="auth-switch">
-        Ya tengo cuenta. <Link href="/acceder">Entrar</Link>
+        {t("Ya tengo cuenta.")} <Link href="/acceder">{t("Entrar")}</Link>
       </p>
     </AuthShell>
   );

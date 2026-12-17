@@ -19,17 +19,20 @@ import { Stars } from "@/components/stars";
 import { createBookingAction } from "@/app/actions/bookings";
 import { getCurrentUser, firstName } from "@/lib/auth";
 import { getTrainer, listTrainerReviews } from "@/lib/data";
-import { euro, initials, toLocalInput } from "@/lib/format";
+import { euro, initials, levelLabel, toLocalInput } from "@/lib/format";
+import { intlLocale } from "@/lib/i18n-shared";
+import { getT } from "@/lib/i18n";
 import { isDemoMode, stripeEnabled } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { t } = await getT();
   const { id } = await params;
   const trainer = await getTrainer(id);
   return {
-    title: trainer ? `${trainer.displayName} · Entrenador` : "Entrenador",
-    description: trainer?.bio,
+    title: trainer ? `${trainer.displayName} · ${t("Entrenador")}` : t("Entrenador"),
+    description: trainer ? t(trainer.bio) : undefined,
   };
 }
 
@@ -40,6 +43,7 @@ export default async function TrainerDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  const { locale, t } = await getT();
   const { id } = await params;
   const query = await searchParams;
   const [trainer, user] = await Promise.all([getTrainer(id), getCurrentUser()]);
@@ -65,7 +69,7 @@ export default async function TrainerDetailPage({
         <div className="profile-breadcrumb">
           <div className="shell">
             <Link href="/entrenadores" className="back-link">
-              <ArrowLeft size={15} /> Todos los entrenadores
+              <ArrowLeft size={15} /> {t("Todos los entrenadores")}
             </Link>
           </div>
         </div>
@@ -78,38 +82,44 @@ export default async function TrainerDetailPage({
                 <div className="profile-badges">
                   {trainer.verified ? (
                     <span className="badge badge-verified">
-                      <BadgeCheck size={13} /> Certificación verificada
+                      <BadgeCheck size={13} /> {t("Certificación verificada")}
                     </span>
                   ) : (
-                    <span className="badge badge-pending">Certificación en revisión</span>
+                    <span className="badge badge-pending">{t("Certificación en revisión")}</span>
                   )}
-                  <span className="badge badge-soft">Nivel {trainer.level}</span>
+                  <span className="badge badge-soft">
+                    {t("Nivel {level}", { level: levelLabel(trainer.level, locale) })}
+                  </span>
                 </div>
                 <h1>{trainer.displayName}</h1>
                 <p className="profile-federation">
-                  {trainer.federation} · <span>{trainer.certificationId}</span>
+                  {t(trainer.federation)} · <span>{trainer.certificationId}</span>
                 </p>
                 <div className="profile-rating">
                   <Stars value={trainer.rating} size={16} />
                   <b>{trainer.rating.toFixed(1)}</b>
-                  <span>({trainer.ratingCount} reseñas)</span>
+                  <span>
+                    ({trainer.ratingCount} {t("reseñas")})
+                  </span>
                   <span className="profile-sep">·</span>
-                  <span>{trainer.sessionsCount} sesiones</span>
+                  <span>
+                    {trainer.sessionsCount} {t("sesiones")}
+                  </span>
                 </div>
               </div>
             </div>
             <div className="profile-stats">
               <div>
-                <strong>{euro(trainer.priceCents)}</strong>
-                <span>sesión de 60 min</span>
+                <strong>{euro(trainer.priceCents, locale)}</strong>
+                <span>{t("sesión de 60 min")}</span>
               </div>
               <div>
                 <strong>{trainer.availability.length}</strong>
-                <span>franjas esta semana</span>
+                <span>{t("franjas esta semana")}</span>
               </div>
               <div>
                 <strong>{trainer.ratingCount}</strong>
-                <span>reseñas verificadas</span>
+                <span>{t("reseñas verificadas")}</span>
               </div>
             </div>
           </div>
@@ -120,43 +130,44 @@ export default async function TrainerDetailPage({
             <div className="profile-main">
               {query.error && <div className="form-error">{query.error}</div>}
               <section className="profile-section">
-                <p className="eyebrow">Sobre el trabajo</p>
-                <h2>Cómo entiende el salto</h2>
-                <p className="profile-bio">{trainer.bio}</p>
+                <p className="eyebrow">{t("Sobre el trabajo")}</p>
+                <h2>{t("Cómo entiende el salto")}</h2>
+                <p className="profile-bio">{t(trainer.bio)}</p>
               </section>
 
               <section className="profile-section">
-                <h2>Especialidades</h2>
+                <h2>{t("Especialidades")}</h2>
                 <div className="profile-specialties">
                   {trainer.specialties.map((specialty) => (
-                    <span key={specialty}>{specialty}</span>
+                    <span key={specialty}>{t(specialty)}</span>
                   ))}
                 </div>
               </section>
 
               <section className="profile-section">
                 <div className="profile-section-head">
-                  <h2>Disponibilidad</h2>
-                  <span className="tiny muted">Hora peninsular</span>
+                  <h2>{t("Disponibilidad")}</h2>
+                  <span className="tiny muted">{t("Hora peninsular")}</span>
                 </div>
                 <div className="availability-grid">
                   {trainer.availability.map((slot) => (
                     <span key={slot} className="availability-slot">
-                      <CalendarDays size={14} /> {slot}
+                      <CalendarDays size={14} /> {t(slot)}
                     </span>
                   ))}
                 </div>
                 <p className="profile-fineprint">
-                  La reserva se confirma al pagar. Después de la sesión podrás valorarla con 0 a 5
-                  estrellas. Si el entrenador cancela, el importe se devuelve íntegro.
+                  {t(
+                    "La reserva se confirma al pagar. Después de la sesión podrás valorarla con 0 a 5 estrellas. Si el entrenador cancela, el importe se devuelve íntegro.",
+                  )}
                 </p>
               </section>
 
               <section className="profile-section">
                 <div className="profile-section-head">
-                  <h2>Reseñas</h2>
+                  <h2>{t("Reseñas")}</h2>
                   <span className="rating-line">
-                    <b>{trainer.rating.toFixed(1)}</b>/5 · {trainer.ratingCount} valoraciones
+                    <b>{trainer.rating.toFixed(1)}</b>/5 · {trainer.ratingCount} {t("valoraciones")}
                   </span>
                 </div>
                 <div className="review-summary">
@@ -179,7 +190,7 @@ export default async function TrainerDetailPage({
                 </div>
                 <div className="review-list">
                   {reviews.length === 0 && (
-                    <p className="muted small">Todavía no hay reseñas publicadas para este perfil.</p>
+                    <p className="muted small">{t("Todavía no hay reseñas publicadas para este perfil.")}</p>
                   )}
                   {reviews.map((review) => (
                     <article key={review.id} className="review-item">
@@ -188,7 +199,7 @@ export default async function TrainerDetailPage({
                         <div>
                           <strong>{review.playerName}</strong>
                           <span className="review-date">
-                            {new Intl.DateTimeFormat("es-ES", {
+                            {new Intl.DateTimeFormat(intlLocale(locale), {
                               month: "long",
                               year: "numeric",
                             }).format(new Date(review.createdAt))}
@@ -196,9 +207,9 @@ export default async function TrainerDetailPage({
                         </div>
                         <Stars value={review.rating} size={13} />
                       </div>
-                      <p>{review.comment}</p>
+                      <p>{t(review.comment)}</p>
                       <span className="badge badge-verified review-verified">
-                        <BadgeCheck size={11} /> Sesión completada
+                        <BadgeCheck size={11} /> {t("Sesión completada")}
                       </span>
                     </article>
                   ))}
@@ -209,44 +220,44 @@ export default async function TrainerDetailPage({
             <aside className="booking-aside">
               <div className="booking-card">
                 <div className="booking-card-head">
-                  <span className="eyebrow">Reservar sesión</span>
-                  <strong>{euro(trainer.priceCents)}</strong>
+                  <span className="eyebrow">{t("Reservar sesión")}</span>
+                  <strong>{euro(trainer.priceCents, locale)}</strong>
                 </div>
                 <p className="booking-card-sub">
-                  60 minutos · vídeo revisado antes · plan de tareas al terminar.
+                  {t("60 minutos · vídeo revisado antes · plan de tareas al terminar.")}
                 </p>
 
                 <ul className="booking-includes">
                   <li>
-                    <FileVideo size={15} /> Revisión de un salto grabado
+                    <FileVideo size={15} /> {t("Revisión de un salto grabado")}
                   </li>
                   <li>
-                    <Award size={15} /> Entrenador con certificación revisada
+                    <Award size={15} /> {t("Entrenador con certificación revisada")}
                   </li>
                   <li>
-                    <Clock size={15} /> 60 min por videollamada
+                    <Clock size={15} /> {t("60 min por videollamada")}
                   </li>
                   <li>
-                    <Wallet size={15} /> Pago seguro con Stripe
+                    <Wallet size={15} /> {t("Pago seguro con Stripe")}
                   </li>
                 </ul>
 
                 {bookingDisabled ? (
                   <div className="notice-box">
-                    Este perfil no acepta reservas mientras la certificación esté en revisión.
+                    {t("Este perfil no acepta reservas mientras la certificación esté en revisión.")}
                   </div>
                 ) : user ? (
                   user.role === "trainer" && trainer.userId === user.id ? (
                     <div className="notice-box">
-                      Este es tu perfil público. Gestiona tus sesiones desde el panel.
-                      <Link href="/app/entrenador"> Ir al panel</Link>
+                      {t("Este es tu perfil público. Gestiona tus sesiones desde el panel.")}
+                      <Link href="/app/entrenador"> {t("Ir al panel")}</Link>
                     </div>
                   ) : (
                     <form action={createBookingAction} className="booking-form">
                       {query.error && <div className="form-error">{query.error}</div>}
                       <input type="hidden" name="trainerId" value={trainer.id} />
                       <label className="field">
-                        <span>Fecha y hora</span>
+                        <span>{t("Fecha y hora")}</span>
                         <input
                           type="datetime-local"
                           name="scheduledAt"
@@ -256,48 +267,48 @@ export default async function TrainerDetailPage({
                         />
                       </label>
                       <label className="field">
-                        <span>Qué quieres revisar</span>
+                        <span>{t("Qué quieres revisar")}</span>
                         <textarea
                           name="notes"
                           rows={3}
-                          placeholder="Ejemplo: salto con carrerilla, me duele la rodilla al aterrizar…"
+                          placeholder={t("Ejemplo: salto con carrerilla, me duele la rodilla al aterrizar…")}
                         />
                       </label>
                       <button type="submit" className="btn btn-primary btn-block">
-                        Reservar y pagar
+                        {t("Reservar y pagar")}
                       </button>
                       {isDemoMode() || !stripeEnabled() ? (
                         <p className="booking-demo">
-                          Modo demo: se abrirá una pasarela de pago simulada. No se cobra nada.
+                          {t("Modo demo: se abrirá una pasarela de pago simulada. No se cobra nada.")}
                         </p>
                       ) : (
                         <p className="booking-demo">
-                          Pago procesado por Stripe. No guardamos datos de tarjeta.
+                          {t("Pago procesado por Stripe. No guardamos datos de tarjeta.")}
                         </p>
                       )}
                     </form>
                   )
                 ) : (
                   <div className="booking-login">
-                    <p>Necesitas una cuenta para reservar y guardar el plan de la sesión.</p>
+                    <p>{t("Necesitas una cuenta para reservar y guardar el plan de la sesión.")}</p>
                     <Link
                       href={`/acceder?next=${encodeURIComponent(nextPath)}`}
                       className="btn btn-primary btn-block"
                     >
-                      Entrar para reservar
+                      {t("Entrar para reservar")}
                     </Link>
                     <Link href="/registro" className="btn btn-ghost btn-block">
-                      Crear cuenta gratis
+                      {t("Crear cuenta gratis")}
                     </Link>
                   </div>
                 )}
 
                 <div className="booking-trust">
                   <span>
-                    <ShieldCheck size={14} /> Reembolso si el entrenador cancela
+                    <ShieldCheck size={14} /> {t("Reembolso si el entrenador cancela")}
                   </span>
                   <span>
-                    <Languages size={14} /> {trainer.languages.join(" · ")}
+                    <Languages size={14} /> {trainer.languages.map((language) => t(language)).join(" · ")}
                   </span>
                 </div>
               </div>
@@ -305,11 +316,11 @@ export default async function TrainerDetailPage({
               <div className="verification-card">
                 <BadgeCheck size={20} />
                 <div>
-                  <strong>Certificación comprobada</strong>
+                  <strong>{t("Certificación comprobada")}</strong>
                   <p>
-                    {trainer.federation}
+                    {t(trainer.federation)}
                     <br />
-                    Nº {trainer.certificationId}
+                    {t("Nº {id}", { id: trainer.certificationId })}
                   </p>
                 </div>
               </div>

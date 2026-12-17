@@ -6,36 +6,49 @@ import { loginAction } from "@/app/actions/auth";
 import { demoCredentials } from "@/lib/seed";
 import { isDemoMode } from "@/lib/env";
 import { googleEnabled } from "@/lib/google";
+import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("Acceso") };
+}
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; mensaje?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; mensaje?: string; next?: string; email?: string }>;
 }) {
+  const { t } = await getT();
   const params = await searchParams;
   const next = params.next && params.next.startsWith("/") ? params.next : "/app";
   const demo = isDemoMode();
   const google = googleEnabled();
+  const prefillEmail = params.email && params.mensaje === "verificado" ? params.email : "";
 
   return (
-    <AuthShell title="Vuelve a tu salto." subtitle="Acceso">
+    <AuthShell title={t("Vuelve a tu salto.")} subtitle={t("Acceso")}>
       {params.error && <div className="form-error">{params.error}</div>}
+      {params.mensaje === "verificado" && (
+        <div className="form-ok">
+          {t("Cuenta verificada. Ya puedes entrar.")}
+        </div>
+      )}
       {params.mensaje === "revisa-correo" && (
         <div className="form-ok">
-          Te hemos enviado un correo para confirmar la cuenta. Revisa también la carpeta de spam.
+          {t("Te hemos enviado un correo para confirmar la cuenta. Revisa también la carpeta de spam.")}
         </div>
       )}
       {params.mensaje === "demo-reiniciado" && (
-        <div className="form-ok">Los datos de demostración se han restaurado.</div>
+        <div className="form-ok">{t("Los datos de demostración se han restaurado.")}</div>
       )}
 
       {google && (
         <>
-          <GoogleButton />
+          <GoogleButton label={t("Continuar con Google")} />
           <div className="auth-divider">
-            <span>o con tu correo</span>
+            <span>{t("o con tu correo")}</span>
           </div>
         </>
       )}
@@ -43,45 +56,51 @@ export default async function LoginPage({
       <form action={loginAction} className="form-grid">
         <input type="hidden" name="next" value={next} />
         <label className="field">
-          <span>Correo</span>
-          <input type="email" name="email" autoComplete="email" required placeholder="tu@correo.com" />
+          <span>{t("Correo")}</span>
+          <input
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            placeholder="tu@correo.com"
+            defaultValue={prefillEmail}
+          />
         </label>
         <label className="field">
-          <span>Contraseña</span>
+          <span>{t("Contraseña")}</span>
           <input
             type="password"
             name="password"
             autoComplete="current-password"
             required
             minLength={8}
-            placeholder="••••••••"
           />
         </label>
         <div className="auth-row">
           <span className="field-hint">
-            <LockKeyhole size={13} /> Conexión cifrada
+            <LockKeyhole size={13} /> {t("Conexión cifrada")}
           </span>
           <Link href="/recuperar" className="small link-plain">
-            He olvidado la contraseña
+            {t("He olvidado la contraseña")}
           </Link>
         </div>
         <button type="submit" className="btn btn-primary btn-lg btn-block">
-          Entrar <ArrowUpRight size={17} />
+          {t("Entrar")} <ArrowUpRight size={17} />
         </button>
       </form>
 
       <p className="auth-switch">
-        ¿Sin cuenta? <Link href="/registro">Crear una ahora</Link>
+        {t("¿Sin cuenta?")} <Link href="/registro">{t("Crear una ahora")}</Link>
       </p>
 
       {demo && (
         <div className="demo-accounts">
           <div className="demo-accounts-head">
-            <span>Modo demo</span>
-            <span className="tiny">Datos locales · sin Supabase</span>
+            <span>{t("Modo demo")}</span>
+            <span className="tiny">{t("Datos locales · sin Supabase")}</span>
           </div>
           <p className="tiny muted">
-            Entra con un clic. Cada perfil tiene su panel, sus reservas y sus permisos.
+            {t("Entra con un clic. Cada perfil tiene su panel, sus reservas y sus permisos.")}
           </p>
           <div className="demo-accounts-grid">
             {demoCredentials().map((account) => (
@@ -91,7 +110,7 @@ export default async function LoginPage({
                 <input type="hidden" name="next" value={next} />
                 <input type="hidden" name="demo" value="1" />
                 <button type="submit" className="demo-account">
-                  <b>{account.role}</b>
+                  <b>{t(account.role)}</b>
                   <span>{account.email}</span>
                 </button>
               </form>

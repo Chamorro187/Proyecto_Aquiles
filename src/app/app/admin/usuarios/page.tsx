@@ -12,12 +12,14 @@ import { requireAdmin } from "@/lib/auth";
 import { listAllUsers } from "@/lib/data";
 import { adminSetRoleAction, adminSuspendUserAction } from "@/app/actions/admin";
 import { dateLong, initials, loginMethodLabel, statusLabel, timeAgo } from "@/lib/format";
+import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Usuarios · Administración",
-};
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: `${t("Usuarios")} · ${t("Administración")}` };
+}
 
 const roleBadge: Record<string, string> = {
   admin: "badge badge-accent",
@@ -30,6 +32,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ ok?: string; error?: string; q?: string }>;
 }) {
+  const { locale, t } = await getT();
   const admin = await requireAdmin();
   const params = await searchParams;
   const users = await listAllUsers();
@@ -45,25 +48,25 @@ export default async function AdminUsersPage({
     : users;
 
   const okMessages: Record<string, string> = {
-    rol: "Rol actualizado. El usuario verá los cambios en su próximo acceso.",
-    estado: "Estado de la cuenta actualizado.",
+    rol: t("Rol actualizado. El usuario verá los cambios en su próximo acceso."),
+    estado: t("Estado de la cuenta actualizado."),
   };
 
   return (
     <div className="page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Administración · usuarios</p>
-          <h1>Quién puede qué.</h1>
+          <p className="eyebrow">{t("Administración · usuarios")}</p>
+          <h1>{t("Quién puede qué.")}</h1>
           <p className="page-sub">
-            Todas las cuentas registradas, su último acceso y su rol. Cambia entre jugador,
-            entrenador y administrador; suspender bloquea el acceso sin borrar el historial. Las
-            cuentas admin solo se ven aquí.
+            {t(
+              "Todas las cuentas registradas, su último acceso y su rol. Cambia entre jugador, entrenador y administrador; suspender bloquea el acceso sin borrar el historial. Las cuentas admin solo se ven aquí.",
+            )}
           </p>
         </div>
       </header>
 
-      {params.ok && <div className="form-ok">{okMessages[params.ok] ?? "Cambios guardados."}</div>}
+      {params.ok && <div className="form-ok">{okMessages[params.ok] ?? t("Cambios guardados.")}</div>}
       {params.error && <div className="form-error">{params.error}</div>}
 
       <section className="admin-toolbar">
@@ -73,22 +76,24 @@ export default async function AdminUsersPage({
             type="search"
             name="q"
             defaultValue={params.q ?? ""}
-            placeholder="Buscar por nombre, correo o rol"
-            aria-label="Buscar usuario"
+            placeholder={t("Buscar por nombre, correo o rol")}
+            aria-label={t("Buscar usuario")}
           />
         </form>
         <div className="admin-toolbar-stats">
           <span>
-            <UserRound size={14} /> {users.filter((user) => user.role === "player").length} jugadores
+            <UserRound size={14} /> {users.filter((user) => user.role === "player").length}{" "}
+            {t("jugadores")}
           </span>
           <span>
-            <ShieldCheck size={14} /> {users.filter((user) => user.role === "trainer").length} entrenadores
+            <ShieldCheck size={14} /> {users.filter((user) => user.role === "trainer").length}{" "}
+            {t("entrenadores")}
           </span>
           <span>
             <UserCog size={14} /> {users.filter((user) => user.role === "admin").length} admins
           </span>
           <span>
-            <Wifi size={14} /> {onlineCount} en línea
+            <Wifi size={14} /> {t("{n} en línea", { n: onlineCount })}
           </span>
         </div>
       </section>
@@ -98,12 +103,12 @@ export default async function AdminUsersPage({
           <table className="data-table admin-table">
             <thead>
               <tr>
-                <th>Usuario</th>
-                <th>Rol</th>
-                <th>Estado</th>
-                <th>Último acceso</th>
+                <th>{t("Usuario")}</th>
+                <th>{t("Rol")}</th>
+                <th>{t("Estado")}</th>
+                <th>{t("Último acceso")}</th>
                 <th>Pro</th>
-                <th>Acciones</th>
+                <th>{t("Acciones")}</th>
               </tr>
             </thead>
             <tbody>
@@ -122,21 +127,21 @@ export default async function AdminUsersPage({
                         <div>
                           <strong>{user.fullName}</strong>
                           <span>{user.email}</span>
-                          <span>Alta {dateLong(user.createdAt)}</span>
+                          <span>{t("Alta {date}", { date: dateLong(user.createdAt, locale) })}</span>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span className={roleBadge[user.role] ?? "badge"}>{statusLabel(user.role)}</span>
+                      <span className={roleBadge[user.role] ?? "badge"}>{statusLabel(user.role, locale)}</span>
                     </td>
                     <td>
                       {user.suspended ? (
                         <span className="badge badge-danger">
-                          <Ban size={11} /> Suspendida
+                          <Ban size={11} /> {t("Suspendida")}
                         </span>
                       ) : (
                         <span className="badge badge-verified">
-                          <CircleCheck size={11} /> Activa
+                          <CircleCheck size={11} /> {t("Activa")}
                         </span>
                       )}
                     </td>
@@ -145,14 +150,14 @@ export default async function AdminUsersPage({
                         <span className={isOnline ? "access-online" : "access-offline"}>
                           <span className="online-dot" />
                           {isOnline
-                            ? "En línea"
+                            ? t("En línea")
                             : user.lastLoginAt
-                              ? timeAgo(user.lastLoginAt)
-                              : "Sin accesos"}
+                              ? timeAgo(user.lastLoginAt, locale)
+                              : t("Sin accesos")}
                         </span>
                         <span className="tiny muted">
-                          {logins} {logins === 1 ? "entrada" : "entradas"}
-                          {user.lastAuthMethod ? ` · ${loginMethodLabel(user.lastAuthMethod)}` : ""}
+                          {logins} {logins === 1 ? t("entrada") : t("entradas")}
+                          {user.lastAuthMethod ? ` · ${loginMethodLabel(user.lastAuthMethod, locale)}` : ""}
                         </span>
                       </div>
                     </td>
@@ -161,13 +166,13 @@ export default async function AdminUsersPage({
                       <div className="admin-actions-cell">
                         <form action={adminSetRoleAction} className="inline-form">
                           <input type="hidden" name="userId" value={user.id} />
-                          <select name="role" defaultValue={user.role} aria-label={`Rol de ${user.fullName}`}>
-                            <option value="player">Jugador</option>
-                            <option value="trainer">Entrenador</option>
+                          <select name="role" defaultValue={user.role} aria-label={t("Rol de {name}", { name: user.fullName })}>
+                            <option value="player">{t("Jugador")}</option>
+                            <option value="trainer">{t("Entrenador")}</option>
                             <option value="admin">Admin</option>
                           </select>
-                          <button type="submit" className="btn btn-outline btn-xs" title="Guardar rol">
-                            <Check size={12} /> Guardar
+                          <button type="submit" className="btn btn-outline btn-xs" title={t("Guardar rol")}>
+                            <Check size={12} /> {t("Guardar")}
                           </button>
                         </form>
 
@@ -179,11 +184,11 @@ export default async function AdminUsersPage({
                               type="submit"
                               className={`btn btn-xs ${user.suspended ? "btn-outline" : "btn-danger"}`}
                             >
-                              {user.suspended ? "Reactivar" : "Suspender"}
+                              {user.suspended ? t("Reactivar") : t("Suspender")}
                             </button>
                           </form>
                         )}
-                        {isSelf && <span className="tiny muted">Tu cuenta</span>}
+                        {isSelf && <span className="tiny muted">{t("Tu cuenta")}</span>}
                       </div>
                     </td>
                   </tr>
@@ -192,18 +197,17 @@ export default async function AdminUsersPage({
             </tbody>
           </table>
         </div>
-        {visible.length === 0 && <p className="small muted admin-empty">Sin usuarios con ese criterio.</p>}
+        {visible.length === 0 && <p className="small muted admin-empty">{t("Sin usuarios con ese criterio.")}</p>}
       </section>
 
       <div className="admin-demo-note">
         <ShieldCheck size={18} />
         <div>
-          <strong>Reglas de rol</strong>
+          <strong>{t("Reglas de rol")}</strong>
           <p>
-            Un administrador puede convertir a cualquier persona en administrador y cambiar roles,
-            pero no puede quitarse su propio rol ni suspenderse. Nadie puede registrarse como
-            admin: el registro siempre crea jugadores. Un entrenador necesita además un perfil en el
-            marketplace para recibir reservas.
+            {t(
+              "Un administrador puede convertir a cualquier persona en administrador y cambiar roles, pero no puede quitarse su propio rol ni suspenderse. Nadie puede registrarse como admin: el registro siempre crea jugadores. Un entrenador necesita además un perfil en el marketplace para recibir reservas.",
+            )}
           </p>
         </div>
       </div>

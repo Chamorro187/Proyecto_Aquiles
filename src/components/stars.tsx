@@ -1,9 +1,11 @@
 import { Star } from "lucide-react";
+import { getT } from "@/lib/i18n";
 
-export function Stars({ value, size = 14 }: { value: number; size?: number }) {
+export async function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  const { t } = await getT();
   const rounded = Math.round(value);
   return (
-    <span className="stars" aria-label={`${value.toFixed(1)} de 5 estrellas`}>
+    <span className="stars" aria-label={t("{value} de 5 estrellas", { value: value.toFixed(1) })}>
       {Array.from({ length: 5 }, (_, index) => (
         <Star
           key={index}

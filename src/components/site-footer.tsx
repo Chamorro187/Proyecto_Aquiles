@@ -1,44 +1,47 @@
 import Link from "next/link";
 import { Wordmark } from "./wordmark";
+import { getT } from "@/lib/i18n";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { t } = await getT();
   return (
     <footer className="site-footer">
       <div className="footer-top">
         <div className="footer-brand">
           <Wordmark />
-          <p className="footer-slogan">No hay techo. Solo récords.</p>
+          <p className="footer-slogan">{t("No hay techo. Solo récords.")}</p>
           <p>
-            Medición objetiva, técnica corregida y entrenadores con certificación federativa. Sin
-            humo.
+            {t(
+              "Medición objetiva, técnica corregida y entrenadores con certificación federativa. Sin humo.",
+            )}
           </p>
         </div>
         <div className="footer-col">
-          <h3>Producto</h3>
-          <Link href="/entrenadores">Entrenadores</Link>
-          <Link href="/precios">Precios</Link>
-          <Link href="/#medicion">Medición de salto</Link>
-          <Link href="/#aprendizaje">Aprendizaje</Link>
+          <h3>{t("Producto")}</h3>
+          <Link href="/entrenadores">{t("Entrenadores")}</Link>
+          <Link href="/precios">{t("Precios")}</Link>
+          <Link href="/#medicion">{t("Medición de salto")}</Link>
+          <Link href="/#aprendizaje">{t("Aprendizaje")}</Link>
         </div>
         <div className="footer-col">
-          <h3>Cuenta</h3>
-          <Link href="/acceder">Entrar</Link>
-          <Link href="/registro">Crear cuenta</Link>
-          <Link href="/app">Panel</Link>
-          <Link href="/recuperar">Recuperar acceso</Link>
+          <h3>{t("Cuenta")}</h3>
+          <Link href="/acceder">{t("Entrar")}</Link>
+          <Link href="/registro">{t("Crear cuenta")}</Link>
+          <Link href="/app">{t("Panel")}</Link>
+          <Link href="/recuperar">{t("Recuperar acceso")}</Link>
         </div>
         <div className="footer-col">
-          <h3>Proyecto</h3>
+          <h3>{t("Proyecto")}</h3>
           <a href="https://github.com/Dayron2701/Proyecto_Aquiles" target="_blank" rel="noreferrer">
-            Repositorio
+            {t("Repositorio")}
           </a>
-          <span>Proyecto intermodular · 2SMR A</span>
-          <span>España · 2026</span>
+          <span>{t("Proyecto intermodular · 2SMR A")}</span>
+          <span>{t("España · 2026")}</span>
         </div>
       </div>
       <div className="footer-bottom">
         <span>© 2026 Aquiles</span>
-        <span>Los datos de salto son orientativos, no un diagnóstico médico.</span>
+        <span>{t("Los datos de salto son orientativos, no un diagnóstico médico.")}</span>
       </div>
     </footer>
   );

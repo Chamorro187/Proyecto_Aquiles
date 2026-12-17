@@ -12,16 +12,22 @@ import {
 import { requireUser } from "@/lib/auth";
 import { getPlan, listPlanProgress } from "@/lib/data";
 import { togglePlanWeekAction } from "@/app/actions/learning";
+import { getT } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { t } = await getT();
   const { slug } = await params;
   const plan = await getPlan(slug);
-  return { title: plan?.title ?? "Plan", description: plan?.summary };
+  return {
+    title: plan ? t(plan.title) : t("Plan"),
+    description: plan ? t(plan.summary) : undefined,
+  };
 }
 
 export default async function PlanDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { t } = await getT();
   const { slug } = await params;
   const user = await requireUser(`/app/planes/${slug}`);
   const [plan, done] = await Promise.all([getPlan(slug), listPlanProgress(user.id, slug)]);
@@ -36,34 +42,34 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
     <div className="page">
       <div className="session-top">
         <Link href="/app/planes" className="back-link">
-          <ArrowLeft size={15} /> Todos los planes
+          <ArrowLeft size={15} /> {t("Todos los planes")}
         </Link>
-        <span className="badge badge-soft">{plan.level}</span>
+        <span className="badge badge-soft">{t(plan.level)}</span>
       </div>
 
       <header className="plan-hero">
         <div>
-          <p className="eyebrow">Programa de {plan.weeks} semanas</p>
-          <h1>{plan.title}</h1>
+          <p className="eyebrow">{t("Programa de {n} semanas", { n: plan.weeks })}</p>
+          <h1>{t(plan.title)}</h1>
           <p className="plan-hero-goal">
-            <Target size={16} /> {plan.goal}
+            <Target size={16} /> {t(plan.goal)}
           </p>
-          <p className="plan-hero-summary">{plan.summary}</p>
+          <p className="plan-hero-summary">{t(plan.summary)}</p>
         </div>
         <div className="plan-hero-progress">
           <div className="plan-ring" style={{ "--progress": percent } as React.CSSProperties}>
             <span>{percent}%</span>
-            <small>completado</small>
+            <small>{t("completado")}</small>
           </div>
           <div className="plan-hero-meta">
             <span>
-              <CalendarRange size={14} /> {plan.weeks} semanas
+              <CalendarRange size={14} /> {t("{n} semanas", { n: plan.weeks })}
             </span>
             <span>
-              <Dumbbell size={14} /> 3 sesiones/semana
+              <Dumbbell size={14} /> {t("3 sesiones/semana")}
             </span>
             <span>
-              <Clock size={14} /> 45–60 min por sesión
+              <Clock size={14} /> {t("45–60 min por sesión")}
             </span>
           </div>
         </div>
@@ -80,15 +86,15 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                   <div className="week-title">
                     <span className="week-number">{String(week.week).padStart(2, "0")}</span>
                     <div>
-                      <strong>Semana {week.week}</strong>
-                      <span>{week.focus}</span>
+                      <strong>{t("Semana {n}", { n: week.week })}</strong>
+                      <span>{t(week.focus)}</span>
                     </div>
                   </div>
                   <div className="week-status">
-                    {isCurrent && !doneWeek && <span className="badge badge-accent">Toca esta semana</span>}
+                    {isCurrent && !doneWeek && <span className="badge badge-accent">{t("Toca esta semana")}</span>}
                     {doneWeek && (
                       <span className="badge badge-verified">
-                        <CircleCheck size={11} /> Completada
+                        <CircleCheck size={11} /> {t("Completada")}
                       </span>
                     )}
                   </div>
@@ -97,10 +103,10 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                 <div className="week-sessions">
                   {week.sessions.map((session) => (
                     <article key={`${week.week}-${session.day}`} className="week-session">
-                      <span className="week-day">{session.day}</span>
+                      <span className="week-day">{t(session.day)}</span>
                       <div>
-                        <strong>{session.title}</strong>
-                        <p>{session.detail}</p>
+                        <strong>{t(session.title)}</strong>
+                        <p>{t(session.detail)}</p>
                       </div>
                     </article>
                   ))}
@@ -113,11 +119,11 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
                   <button type="submit" className={`btn btn-sm ${doneWeek ? "btn-outline" : "btn-primary"}`}>
                     {doneWeek ? (
                       <>
-                        <Check size={14} /> Desmarcar semana
+                        <Check size={14} /> {t("Desmarcar semana")}
                       </>
                     ) : (
                       <>
-                        <Check size={14} /> Marcar semana completada
+                        <Check size={14} /> {t("Marcar semana completada")}
                       </>
                     )}
                   </button>
@@ -131,26 +137,26 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
           <div className="panel">
             <div className="panel-head">
               <div>
-                <p className="panel-kicker">Cómo usarlo</p>
-                <h2>Reglas del bloque</h2>
+                <p className="panel-kicker">{t("Cómo usarlo")}</p>
+                <h2>{t("Reglas del bloque")}</h2>
               </div>
             </div>
             <ul className="plan-rules">
               <li>
                 <span>01</span>
-                <p>No adelantes semanas aunque te sientas bien. La progresión está en el orden.</p>
+                <p>{t("No adelantes semanas aunque te sientas bien. La progresión está en el orden.")}</p>
               </li>
               <li>
                 <span>02</span>
-                <p>Mide un salto al final de cada semana. Si baja 3 cm, repite la semana.</p>
+                <p>{t("Mide un salto al final de cada semana. Si baja 3 cm, repite la semana.")}</p>
               </li>
               <li>
                 <span>03</span>
-                <p>Si aparece dolor que dura más de 48 h, para la parte de saltos y consulta.</p>
+                <p>{t("Si aparece dolor que dura más de 48 h, para la parte de saltos y consulta.")}</p>
               </li>
               <li>
                 <span>04</span>
-                <p>La técnica va antes que el volumen. Una serie bien hecha vale más que tres malas.</p>
+                <p>{t("La técnica va antes que el volumen. Una serie bien hecha vale más que tres malas.")}</p>
               </li>
             </ul>
           </div>
@@ -158,44 +164,44 @@ export default async function PlanDetailPage({ params }: { params: Promise<{ slu
           <div className="panel plan-next">
             <div className="panel-head">
               <div>
-                <p className="panel-kicker">Semana actual</p>
-                <h2>{currentWeek ? `Semana ${currentWeek.week}` : "Plan terminado"}</h2>
+                <p className="panel-kicker">{t("Semana actual")}</p>
+                <h2>{currentWeek ? t("Semana {n}", { n: currentWeek.week }) : t("Plan terminado")}</h2>
               </div>
             </div>
             {currentWeek && (
               <>
-                <p className="small muted">{currentWeek.focus}</p>
+                <p className="small muted">{t(currentWeek.focus)}</p>
                 <ul className="plan-next-list">
                   {currentWeek.sessions.map((session) => (
                     <li key={session.day}>
-                      <strong>{session.day}</strong>
-                      <span>{session.title}</span>
+                      <strong>{t(session.day)}</strong>
+                      <span>{t(session.title)}</span>
                     </li>
                   ))}
                 </ul>
               </>
             )}
             <Link href="/app/medir" className="btn btn-primary btn-block">
-              Medir el test semanal
+              {t("Medir el test semanal")}
             </Link>
           </div>
 
           <div className="panel">
             <div className="panel-head">
               <div>
-                <p className="panel-kicker">Apoyo</p>
-                <h2>Lecciones clave</h2>
+                <p className="panel-kicker">{t("Apoyo")}</p>
+                <h2>{t("Lecciones clave")}</h2>
               </div>
             </div>
             <div className="plan-lessons">
               <Link href="/app/aprendizaje/geometria-del-salto">
-                La geometría del salto <span>8 min</span>
+                {t("La geometría del salto")} <span>8 min</span>
               </Link>
               <Link href="/app/aprendizaje/aterrizaje-sin-ruido">
-                Aterrizaje sin ruido <span>10 min</span>
+                {t("Aterrizaje sin ruido")} <span>10 min</span>
               </Link>
               <Link href="/app/aprendizaje/pliometria-sin-castigo">
-                Pliometría sin castigo <span>14 min</span>
+                {t("Pliometría sin castigo")} <span>14 min</span>
               </Link>
             </div>
           </div>

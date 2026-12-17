@@ -1,7 +1,8 @@
 import type { JumpSession } from "@/lib/types";
 import { dateShort } from "@/lib/format";
+import { getT } from "@/lib/i18n";
 
-export function JumpChart({
+export async function JumpChart({
   sessions,
   height = 260,
   compact = false,
@@ -10,13 +11,14 @@ export function JumpChart({
   height?: number;
   compact?: boolean;
 }) {
+  const { locale, t } = await getT();
   const ordered = [...sessions].sort(
     (a, b) => new Date(a.measuredAt).getTime() - new Date(b.measuredAt).getTime(),
   );
   if (ordered.length < 2) {
     return (
       <div className="chart-empty">
-        <span>Necesitas al menos dos saltos para ver la tendencia.</span>
+        <span>{t("Necesitas al menos dos saltos para ver la tendencia.")}</span>
       </div>
     );
   }
@@ -51,7 +53,11 @@ export function JumpChart({
 
   return (
     <div className={`jump-chart${compact ? " compact" : ""}`}>
-      <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Evolución de la altura de salto en centímetros">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={t("Evolución de la altura de salto en centímetros")}
+      >
         <defs>
           <linearGradient id="areaApproach" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.2" />
@@ -97,10 +103,11 @@ export function JumpChart({
 
         {ordered.map((session) => {
           const color = session.modality === "approach" ? "var(--accent)" : "var(--blue)";
+          const mode = session.modality === "approach" ? t("carrera") : t("parado");
           return (
             <g key={session.id}>
               <circle cx={x(session.measuredAt)} cy={y(session.heightCm)} r={3.2} fill="var(--surface)" stroke={color} strokeWidth="2" />
-              <title>{`${dateShort(session.measuredAt)} · ${session.heightCm} cm · ${session.modality === "approach" ? "carrera" : "parado"}`}</title>
+              <title>{`${dateShort(session.measuredAt, locale)} · ${session.heightCm} cm · ${mode}`}</title>
             </g>
           );
         })}
@@ -108,10 +115,10 @@ export function JumpChart({
         {!compact && (
           <>
             <text x={padX} y={height - 8} fill="var(--ink-3)" fontSize="9" fontFamily="var(--font-archivo)">
-              {dateShort(ordered[0].measuredAt)}
+              {dateShort(ordered[0].measuredAt, locale)}
             </text>
             <text x={width - padX} y={height - 8} textAnchor="end" fill="var(--ink-3)" fontSize="9" fontFamily="var(--font-archivo)">
-              {dateShort(ordered[ordered.length - 1].measuredAt)}
+              {dateShort(ordered[ordered.length - 1].measuredAt, locale)}
             </text>
           </>
         )}
