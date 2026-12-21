@@ -68,6 +68,66 @@
   --shadow-soft: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
+[data-theme="colorido"] {
+  color-scheme: dark;
+  --bg: #0d0920;
+  --bg-2: #120c2b;
+  --surface: #181034;
+  --surface-2: #1f1642;
+  --surface-3: #291d52;
+  --ink: #fbf7ff;
+  --ink-2: #d3c9ef;
+  --ink-3: #a79bc9;
+  --line: #342a5a;
+  --line-2: #4c3f7d;
+  --accent: #ff6b3d;
+  --accent-2: #ff8a5f;
+  --on-accent: #190b12;
+  --blue: #6aa8ff;
+  --blue-soft: #18275a;
+  --gold: #ffd166;
+  --success: #c8ff3d;
+  --success-soft: #24331a;
+  --danger: #ff7b8f;
+  --danger-soft: #3c1728;
+  --warning: #ffc857;
+  --warning-soft: #3a2b16;
+  --grid: rgba(255, 255, 255, 0.05);
+  --panel: #100a26;
+  --panel-ink: #fbf7ff;
+  --panel-line: rgba(255, 255, 255, 0.18);
+  --shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.5);
+  --shadow-soft: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  --grad: linear-gradient(
+    100deg,
+    #ff5a1f 0%,
+    #ff3d5a 12%,
+    #8b2ff7 36%,
+    #2049ff 58%,
+    #8b2ff7 80%,
+    #ff6b4a 100%
+  );
+  --grad-band: linear-gradient(
+    100deg,
+    #c2410c 0%,
+    #be185d 12%,
+    #6d28d9 36%,
+    #1d4ed8 58%,
+    #6d28d9 80%,
+    #c2412c 100%
+  );
+  --grad-vertical: linear-gradient(
+    180deg,
+    #ff5a1f 0%,
+    #ff3d5a 12%,
+    #8b2ff7 36%,
+    #2049ff 58%,
+    #8b2ff7 80%,
+    #ff6b4a 100%
+  );
+  --lime: #c8ff3d;
+}
+
 *,
 *::before,
 *::after {
@@ -9365,3 +9425,719 @@ main {
     padding: 11px;
   }
 }
+
+/* ============================================================
+   Selector de tema · claro, oscuro y colorido
+   ============================================================ */
+
+.theme-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-trigger {
+  padding: 0;
+}
+
+.auth-aside-top .icon-btn:hover {
+  border-color: var(--panel-ink);
+  color: var(--panel-ink);
+  background: rgba(242, 238, 227, 0.12);
+}
+
+.theme-trigger[data-current="colorido"] {
+  border-color: transparent;
+  background: linear-gradient(
+    135deg,
+    #c2410c 0%,
+    #6d28d9 35%,
+    #1d4ed8 62%,
+    #6d28d9 82%,
+    #c2412c 100%
+  );
+  color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(200, 255, 61, 0.28);
+}
+
+.theme-trigger[data-current="colorido"]:hover {
+  border-color: var(--lime, #c8ff3d);
+  background: linear-gradient(
+    135deg,
+    #d95316 0%,
+    #7c3aed 35%,
+    #2563eb 62%,
+    #7c3aed 82%,
+    #d9533e 100%
+  );
+  color: #ffffff;
+}
+
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 95;
+  width: 212px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-hard), var(--shadow-soft);
+  transform-origin: top right;
+  animation: theme-menu-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.theme-menu-title {
+  padding: 7px 10px 5px;
+  font-size: 0.6rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.theme-menu-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-align: left;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.theme-menu-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.theme-menu-item.is-active {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.theme-menu-check {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.theme-swatch {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(22, 21, 16, 0.24);
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.theme-swatch-light {
+  background: linear-gradient(135deg, #faf8f2 0 54%, #d8382a 54% 100%);
+}
+
+.theme-swatch-dark {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #161b17 0 54%, #ff5b43 54% 100%);
+}
+
+.theme-swatch-colorido {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(to top, #c8ff3d 0 4px, transparent 4px),
+    linear-gradient(
+      135deg,
+      #ff5a1f 0%,
+      #8b2ff7 34%,
+      #2049ff 60%,
+      #8b2ff7 80%,
+      #ff6b4a 100%
+    );
+}
+
+.theme-picker-inline {
+  display: flex;
+  width: 100%;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.theme-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.theme-option:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.theme-option.is-active {
+  border-color: var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+@keyframes theme-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .site-header-inner {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .header-actions .btn-primary {
+    display: none;
+  }
+  .theme-option {
+    gap: 5px;
+    padding-inline: 4px;
+    font-size: 0.74rem;
+  }
+}
+
+/* ============================================================
+   Tema colorido · franja naranja-rojo, morado, azul y coral
+   con acento lima
+   ============================================================ */
+
+[data-theme="colorido"] body {
+  background:
+    radial-gradient(900px 560px at 4% -4%, rgba(255, 90, 31, 0.22), transparent 62%),
+    radial-gradient(760px 540px at 46% 6%, rgba(139, 47, 247, 0.24), transparent 66%),
+    radial-gradient(980px 640px at 98% 16%, rgba(32, 73, 255, 0.28), transparent 64%),
+    radial-gradient(760px 520px at 68% 102%, rgba(255, 107, 74, 0.14), transparent 64%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+[data-theme="colorido"] ::selection {
+  background: var(--lime);
+  color: #130c22;
+}
+
+[data-theme="colorido"] :focus-visible {
+  outline-color: var(--lime);
+}
+
+[data-theme="colorido"] .site-header {
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+}
+
+[data-theme="colorido"] .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--grad);
+  pointer-events: none;
+}
+
+[data-theme="colorido"] .main-nav a::after {
+  background: var(--lime);
+  height: 3px;
+}
+
+[data-theme="colorido"] .hero {
+  background:
+    radial-gradient(620px 460px at 12% 20%, rgba(255, 90, 31, 0.12), transparent 65%),
+    radial-gradient(680px 520px at 52% 85%, rgba(139, 47, 247, 0.16), transparent 66%),
+    radial-gradient(620px 520px at 92% 22%, rgba(32, 73, 255, 0.14), transparent 64%);
+}
+
+[data-theme="colorido"] .live-dot {
+  background: var(--lime);
+  box-shadow: 0 0 0 4px rgba(200, 255, 61, 0.18), 0 0 18px rgba(200, 255, 61, 0.55);
+}
+
+[data-theme="colorido"] .hero-title-accent {
+  display: inline-block;
+  max-width: 100%;
+  padding-bottom: 0.06em;
+  background: linear-gradient(var(--lime), var(--lime)) left 100% / 100% 0.09em no-repeat;
+}
+
+[data-theme="colorido"] .hero-ruler {
+  border-left-color: transparent;
+  background: linear-gradient(
+    155deg,
+    #190e3e 0%,
+    #24105a 28%,
+    #0e1a56 58%,
+    #2a1049 82%,
+    #3d1428 100%
+  );
+}
+
+[data-theme="colorido"] .hero-ruler::before {
+  background: linear-gradient(135deg, rgba(255, 90, 31, 0.26), transparent 36%),
+    linear-gradient(315deg, rgba(32, 73, 255, 0.24), transparent 46%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 23px,
+      rgba(255, 255, 255, 0.06) 24px
+    );
+}
+
+[data-theme="colorido"] .hero-ruler::after {
+  width: 6px;
+  background: var(--grad-vertical);
+}
+
+[data-theme="colorido"] .ruler-arc .arc-dash {
+  stroke: var(--lime);
+}
+
+[data-theme="colorido"] .ruler-marker {
+  border-top-color: var(--lime);
+}
+
+[data-theme="colorido"] .ruler-marker::before {
+  background: var(--lime);
+}
+
+[data-theme="colorido"] .ruler-marker-label {
+  background: var(--lime);
+  color: #140c22;
+}
+
+[data-theme="colorido"] .ruler-control input[type="range"]::-webkit-slider-thumb {
+  border-color: #190e3e;
+  background: var(--lime);
+  box-shadow: 0 0 0 1px var(--lime);
+}
+
+[data-theme="colorido"] .ruler-control input[type="range"]::-moz-range-thumb {
+  border-color: #190e3e;
+  background: var(--lime);
+}
+
+[data-theme="colorido"] .eyebrow::before {
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--grad);
+}
+
+[data-theme="colorido"] .btn-primary {
+  --btn-bg: linear-gradient(110deg, #ff8a2a 0%, #ff5b3d 55%, #ff4f72 100%);
+  --btn-border: transparent;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="colorido"] .btn-primary:hover {
+  --btn-bg: linear-gradient(110deg, #ff9a3d 0%, #ff6a4a 55%, #ff6182 100%);
+  --btn-border: transparent;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="colorido"] .btn-google {
+  --btn-bg: #f7f3ea;
+  --btn-ink: #17131f;
+  --btn-border: #f7f3ea;
+  background: #f7f3ea;
+  color: #17131f;
+}
+
+[data-theme="colorido"] .btn-google:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+[data-theme="colorido"] .theme-swatch-colorido {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 10px -2px rgba(200, 255, 61, 0.55);
+}
+
+[data-theme="colorido"] .theme-menu-item.is-active {
+  border-color: rgba(200, 255, 61, 0.32);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 90, 31, 0.16),
+    rgba(139, 47, 247, 0.18) 48%,
+    rgba(32, 73, 255, 0.2)
+  );
+}
+
+[data-theme="colorido"] .theme-menu-check {
+  color: var(--lime);
+}
+
+.theme-row {
+  flex-wrap: wrap;
+}
+
+[data-theme="colorido"] .theme-option.is-active {
+  border-color: transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  box-shadow: 0 0 0 2px rgba(200, 255, 61, 0.14);
+}
+
+[data-theme="colorido"] .role-start {
+  background: linear-gradient(180deg, var(--bg-2), #150e33);
+}
+
+[data-theme="colorido"] .role-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 45%),
+    var(--surface);
+}
+
+[data-theme="colorido"] .role-card-trainer {
+  border: 2px solid transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 45%)
+      padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    var(--grad) border-box;
+  box-shadow: 6px 6px 0 rgba(139, 47, 247, 0.26);
+}
+
+[data-theme="colorido"] .role-card-icon {
+  border-color: rgba(200, 255, 61, 0.35);
+  background: var(--surface-2);
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .role-card-trainer .role-card-icon {
+  border-color: transparent;
+  background: var(--grad);
+  color: #ffffff;
+}
+
+[data-theme="colorido"] .stat-strip {
+  background: linear-gradient(
+      90deg,
+      rgba(255, 90, 31, 0.14),
+      rgba(139, 47, 247, 0.16) 42%,
+      rgba(32, 73, 255, 0.18) 68%,
+      rgba(255, 107, 74, 0.12)
+    ),
+    var(--surface);
+}
+
+[data-theme="colorido"] .analysis-band {
+  background: linear-gradient(90deg, #ff5a1f, #8b2ff7 28%, #2049ff 55%, #8b2ff7 78%, #ff6b4a)
+      top / 100% 4px no-repeat,
+    linear-gradient(90deg, #ff6b4a, #8b2ff7 28%, #2049ff 55%, #8b2ff7 78%, #ff5a1f)
+      bottom / 100% 4px no-repeat,
+    linear-gradient(120deg, #140b33 0%, #1a1048 32%, #0d1a50 62%, #251046 82%, #371426 100%);
+}
+
+[data-theme="colorido"] .analysis-band .eyebrow {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .feature-icon {
+  border-color: rgba(200, 255, 61, 0.38);
+  background: rgba(200, 255, 61, 0.06);
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .analysis-card {
+  border-color: var(--line-2);
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(200, 255, 61, 0.08);
+}
+
+[data-theme="colorido"] .learning-band {
+  background: linear-gradient(180deg, var(--bg-2), var(--bg));
+}
+
+[data-theme="colorido"] .lesson-card:hover {
+  border-color: var(--lime);
+}
+
+[data-theme="colorido"] .trainer-avatar,
+[data-theme="colorido"] .profile-avatar {
+  background: linear-gradient(135deg, #8b2ff7 0%, #2049ff 62%, #ff5a1f 130%);
+  color: #ffffff;
+}
+
+[data-theme="colorido"] .cta-band {
+  border-color: transparent;
+  background: var(--grad-band);
+  color: #ffffff;
+}
+
+[data-theme="colorido"] .cta-band .eyebrow {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .cta-band .eyebrow::before {
+  width: 28px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--lime);
+}
+
+[data-theme="colorido"] .cta-band h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--lime);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.14em;
+}
+
+[data-theme="colorido"] .cta-band p {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+[data-theme="colorido"] .cta-band .btn-primary {
+  --btn-bg: #100a26;
+  --btn-ink: var(--lime);
+  --btn-border: #100a26;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="colorido"] .cta-band .btn-primary:hover {
+  --btn-bg: #1b1240;
+  --btn-border: #1b1240;
+}
+
+[data-theme="colorido"] .cta-band .btn-outline {
+  --btn-border: rgba(255, 255, 255, 0.55);
+  --btn-ink: #ffffff;
+}
+
+[data-theme="colorido"] .cta-band .btn-outline:hover {
+  --btn-bg: rgba(0, 0, 0, 0.2);
+  --btn-border: #ffffff;
+}
+
+[data-theme="colorido"] .site-footer {
+  position: relative;
+  border-top-color: transparent;
+  background: linear-gradient(180deg, var(--surface), var(--panel));
+}
+
+[data-theme="colorido"] .site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--grad);
+  pointer-events: none;
+}
+
+[data-theme="colorido"] .auth-aside {
+  background: linear-gradient(
+    155deg,
+    #170d3c 0%,
+    #20104e 30%,
+    #0c1848 62%,
+    #2a1044 84%,
+    #361326 100%
+  );
+}
+
+[data-theme="colorido"] .auth-aside::before {
+  background: radial-gradient(520px 360px at 8% 12%, rgba(255, 90, 31, 0.32), transparent 64%),
+    radial-gradient(520px 420px at 92% 88%, rgba(32, 73, 255, 0.34), transparent 64%),
+    linear-gradient(145deg, rgba(139, 47, 247, 0.2), transparent 50%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(255, 255, 255, 0.055) 32px
+    );
+}
+
+[data-theme="colorido"] .auth-aside::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--grad-vertical);
+  pointer-events: none;
+}
+
+[data-theme="colorido"] .auth-aside-copy .eyebrow {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .auth-aside-copy .eyebrow::before {
+  background: var(--lime);
+}
+
+[data-theme="colorido"] .auth-aside-copy > p:last-child {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+[data-theme="colorido"] .auth-ruler-line {
+  background: var(--lime);
+  color: #140c22;
+}
+
+[data-theme="colorido"] .auth-ruler-line::before {
+  border-top-color: var(--lime);
+}
+
+[data-theme="colorido"] .app-sidebar {
+  border-right-color: transparent;
+  background: linear-gradient(170deg, #180d3c 0%, #130c30 36%, #0c1540 68%, #241033 100%);
+}
+
+[data-theme="colorido"] .app-sidebar::before {
+  background: linear-gradient(155deg, rgba(255, 90, 31, 0.2), transparent 34%),
+    linear-gradient(330deg, rgba(32, 73, 255, 0.24), transparent 44%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 35px,
+      rgba(255, 255, 255, 0.04) 36px
+    );
+}
+
+[data-theme="colorido"] .app-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--grad-vertical);
+  pointer-events: none;
+}
+
+[data-theme="colorido"] .side-link.active {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 90, 31, 0.18),
+    rgba(139, 47, 247, 0.16) 48%,
+    rgba(32, 73, 255, 0.18)
+  );
+}
+
+[data-theme="colorido"] .side-active-mark {
+  width: 4px;
+  background: var(--grad-vertical);
+}
+
+[data-theme="colorido"] .side-link.active svg {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .side-avatar {
+  background: linear-gradient(135deg, #8b2ff7, #2049ff);
+  color: #ffffff;
+}
+
+[data-theme="colorido"] .app-topbar {
+  border-bottom-color: transparent;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+}
+
+[data-theme="colorido"] .app-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--grad);
+  pointer-events: none;
+}
+
+[data-theme="colorido"] .kpi-feature {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, rgba(255, 90, 31, 0.24), transparent 42%),
+    linear-gradient(315deg, rgba(32, 73, 255, 0.32), transparent 54%), #150c36;
+}
+
+[data-theme="colorido"] .kpi-feature .kpi-value {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .kpi-feature .kpi-label svg,
+[data-theme="colorido"] .kpi-feature .kpi-foot em.up {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .pricing-hero {
+  background: linear-gradient(110deg, rgba(255, 90, 31, 0.26), transparent 34%),
+    linear-gradient(250deg, rgba(32, 73, 255, 0.28), transparent 46%),
+    linear-gradient(150deg, #170d3c 0%, #1f104b 32%, #0d1847 64%, #2a103e 84%, #381427 100%);
+}
+
+[data-theme="colorido"] .pricing-hero .eyebrow {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .pricing-hero .eyebrow::before {
+  background: var(--lime);
+}
+
+[data-theme="colorido"] .pricing-hero .lede {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="colorido"] .price-card-pro {
+  border: 2px solid transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 42%) padding-box,
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--grad) border-box;
+}
+
+[data-theme="colorido"] .price-card-pro .price-features svg {
+  color: var(--lime);
+}
+
+[data-theme="colorido"] .pay-page {
+  background: radial-gradient(700px 420px at 8% 0%, rgba(255, 90, 31, 0.22), transparent 62%),
+    radial-gradient(700px 520px at 92% 20%, rgba(32, 73, 255, 0.26), transparent 64%),
+    linear-gradient(160deg, #120a2e 0%, #0c1236 58%, #281030 100%);
+}
+
+[data-theme="colorido"] .pay-heading .eyebrow {
+  color: var(--lime);
+}
+

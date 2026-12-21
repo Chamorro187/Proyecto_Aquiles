@@ -75,7 +75,7 @@ export default async function HomePage() {
               <h1>
                 {t("No hay techo.")}
                 <br />
-                {t("Solo récords.")}
+                <span className="hero-title-accent">{t("Solo récords.")}</span>
               </h1>
               <p className="hero-lede">
                 {t(

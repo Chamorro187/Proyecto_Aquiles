@@ -189,11 +189,11 @@ export default async function SettingsPage({
               <Palette size={19} className="panel-icon" />
             </div>
             <p className="small muted">
-              {t("El modo oscuro se guarda en este navegador. El modo claro es el de por defecto.")}
+              {t("El tema se guarda en este navegador. El modo claro es el de por defecto.")}
             </p>
             <div className="theme-row">
               <ThemeToggle />
-              <span className="small">{t("Cambiar entre claro y oscuro")}</span>
+              <span className="small">{t("Claro, oscuro o colorido")}</span>
             </div>
           </section>
 

@@ -21,6 +21,17 @@ export const features: Record<string, string> = {
   "Entrar como entrenador": "Sign in as coach",
   "Entrar como jugador": "Sign in as player",
 
+  // Selector de tema
+  "Elige un tema": "Choose a theme",
+  "Cambiar tema": "Change theme",
+  "Cambiar tema: {theme}": "Change theme: {theme}",
+  Claro: "Light",
+  Oscuro: "Dark",
+  Colorido: "Colorful",
+  "El tema se guarda en este navegador. El modo claro es el de por defecto.":
+    "The theme is saved in this browser. Light mode is the default.",
+  "Claro, oscuro o colorido": "Light, dark or colorful",
+
   // Portada · empezar
   "Empieza ahora": "Start now",
   "Elige cómo quieres entrar.": "Choose how you want to join.",
