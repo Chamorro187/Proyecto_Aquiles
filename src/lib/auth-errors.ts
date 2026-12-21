@@ -12,6 +12,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   google_sesion: "No se pudo iniciar sesión con Google. Inténtalo de nuevo",
   google_cuenta_existente:
     "Ese correo ya tiene una cuenta con contraseña. Entra con tu correo y contraseña",
+  cuenta_no_entrenador: "Esta cuenta no es de entrenador. Entra como jugador.",
 };
 
 export function authErrorMessage(value: string | undefined, t: Translate): string {

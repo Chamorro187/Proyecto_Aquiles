@@ -55,6 +55,10 @@ export type Trainer = {
   sessionsCount: number;
   active: boolean;
   createdAt: string;
+  /** Ruta del título subido. Solo se rellena en modo demo; en Supabase se deriva del usuario. */
+  certificationPath?: string | null;
+  /** Nombre original del archivo de título, para mostrarlo en el panel. */
+  certificationFileName?: string | null;
 };
 
 export type JumpSession = {

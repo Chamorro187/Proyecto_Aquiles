@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { markOrderPaid } from "@/lib/data";
+import { buildStripeReference, isPaymentMethodId } from "@/lib/payments";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,7 +35,12 @@ export async function POST(request: NextRequest) {
     if (orderId && session.payment_status === "paid") {
       const paymentIntent =
         typeof session.payment_intent === "string" ? session.payment_intent : null;
-      await markOrderPaid(orderId, session.id, paymentIntent);
+      const selected = session.metadata?.payment_method;
+      // La referencia guarda el método elegido para mostrarlo en pedidos y en el justificante.
+      const reference = isPaymentMethodId(selected)
+        ? buildStripeReference(selected, session.id)
+        : session.id;
+      await markOrderPaid(orderId, reference, paymentIntent);
     }
   }
 

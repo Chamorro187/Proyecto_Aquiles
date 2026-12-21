@@ -19,12 +19,14 @@ Sin variables de entorno, la app arranca en modo demo y los datos viven en `.dat
 - **Historial y progreso** con percentiles, mejores marcas, evolución mensual y comparativa entre salto parado y con carrerilla.
 - **Análisis técnico** con motor local de reglas. Si hay `OPENAI_API_KEY`, el diagnóstico se reescribe con el modelo; si falla, se entrega el análisis local completo.
 - **Biblioteca** de 8 lecciones y **3 planes** de 4 a 8 semanas con progreso semanal.
+- **Selector de rol** jugador/entrenador en la portada (`/#empezar`), `/acceder` y `/registro`. El acceso de entrenador exige una cuenta con rol entrenador o administrador.
 - **Marketplace** de entrenadores con certificación federativa, filtros, perfil público, reserva y pago.
+- **Alta de entrenador con título obligatorio**: el registro de entrenador pide desde el principio un título o certificación federativa en PDF, JPG o PNG (máximo 10 MB) y los datos profesionales. El perfil se crea pendiente de verificación y el administrador revisa el archivo antes de publicarlo. Un jugador con sesión también puede solicitar el alta desde su panel de entrenador.
 - **Reseñas verificadas** solo después de una sesión completada. La media del entrenador se recalcula.
-- **Panel de entrenador** con agenda, ingresos, sesiones por cerrar y valoraciones.
-- **Administración** de usuarios y roles, certificaciones, pedidos, reembolsos y moderación de reseñas. Incluye registro de accesos (quién entra, cuándo y con qué método), presencia en línea y ascenso a administrador.
-- **Cuentas admin privadas**: no aparecen en la web pública ni en el listado de acceso; solo se ven dentro del panel de administración. El registro siempre crea jugadores.
-- **Stripe** para sesiones y pase Pro de 30 días. Sin claves, la pasarela se simula.
+- **Panel de entrenador** con agenda, ingresos, sesiones por cerrar, valoraciones y enlace al título subido.
+- **Administración** de usuarios y roles, certificaciones (con visor del título subido), pedidos, reembolsos y moderación de reseñas. Incluye registro de accesos (quién entra, cuándo y con qué método), presencia en línea y ascenso a administrador.
+- **Cuentas admin privadas**: no aparecen en la web pública ni en el listado de acceso; solo se ven dentro del panel de administración. El registro público crea jugadores o entrenadores, nunca administradores.
+- **Checkout con métodos de pago**: `/pago/checkout` permite pagar sesiones y el pase Pro de 30 días con tarjeta, imagin, Bizum, PayPal o Apple/Google Pay en un solo flujo. Aquiles no guarda los datos de la tarjeta; el navegador recuerda el método elegido en `localStorage`. Sin claves de Stripe, el pago se simula.
 - **Verificación en dos pasos** con código de 6 dígitos por correo vía Resend. En demo sin clave, el código se muestra en pantalla.
 - **Inicio de sesión con Google** (OAuth 2.0) además de correo y contraseña.
 - **Modo claro y oscuro**, interfaz en español e inglés y diseño adaptable.
@@ -70,6 +72,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
+STRIPE_PRICE_PRO_MONTHLY=
 
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
@@ -84,12 +87,14 @@ GOOGLE_REDIRECT_URI=
 
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 AQUILES_DEMO=0
+# DEMO_CERTS_DIR=
 ```
 
 - Sin `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, se activa el modo demo.
 - `AQUILES_DEMO=1` fuerza el modo demo aunque haya credenciales.
 - `SUPABASE_SERVICE_ROLE_KEY` solo se usa en el servidor. No la expongas con prefijo `NEXT_PUBLIC_`.
-- `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/demo`.
+- `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/checkout`. `STRIPE_PRICE_PRO_MONTHLY` es opcional; si falta, el pase Pro usa el precio de `src/lib/env.ts` (9,90 €).
+- `DEMO_CERTS_DIR` es opcional en modo demo: cambia la carpeta donde se guardan los títulos de entrenador (por defecto `.data/certifications`, o `/tmp/certifications` en Vercel).
 - `OPENAI_API_KEY` es opcional. Sin clave, el análisis usa el motor local determinista.
 - `RESEND_API_KEY` activa el envío real de códigos de verificación. Sin ella, el código se muestra en la pantalla de acceso en modo demo.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` activan el botón de Google en modo real. Sin ambos, el botón no aparece. `GOOGLE_REDIRECT_URI` es opcional: si está vacío se usa `<origen de la petición>/api/auth/google/callback`; en producción conviene fijarlo a la URL pública.
@@ -111,9 +116,11 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-O pega en el SQL Editor, en este orden, el contenido de `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_activity.sql` y `supabase/migrations/0003_grants.sql`.
+O pega en el SQL Editor, en este orden, el contenido de `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_activity.sql`, `supabase/migrations/0003_grants.sql` y `supabase/migrations/0004_certifications.sql`.
 
 La migración `0003_grants.sql` concede permisos de tabla a `anon`, `authenticated` y `service_role`. Sin ella, las consultas fallan con `permission denied for table ...`.
+
+La migración `0004_certifications.sql` crea el bucket privado `certifications` (PDF/JPG/PNG, 10 MB) y sus políticas de lectura, subida y borrado. La aplicación también crea el bucket automáticamente con la clave `service_role` la primera vez que se sube un título, así que el alta de entrenador funciona aunque no se haya aplicado esta migración.
 
 Después carga el catálogo:
 
@@ -131,6 +138,7 @@ La migración crea:
 - Función `consume_ai_quota()` con cuota atómica de 3 análisis al mes.
 - Políticas RLS por usuario, entrenador y administrador.
 - Bucket privado `jumps` con políticas por carpeta de usuario.
+- Bucket privado `certifications` (`0004_certifications.sql`) para los títulos de entrenador, con lectura para el dueño o administrador y escritura en la carpeta `<userId>/`.
 - Actividad y 2FA (`0002_activity.sql`): columnas `two_factor_enabled`, `last_login_at`, `last_seen_at`, `login_count` y `last_auth_method` en `profiles`, tabla `login_events` y funciones `record_login()` y `touch_presence()`.
 - Permisos de tabla (`0003_grants.sql`) para los roles de Supabase.
 
@@ -141,7 +149,10 @@ En **Authentication → URL Configuration**:
 - Site URL: `http://localhost:3000` en desarrollo y tu dominio en producción.
 - Redirect URLs: `http://localhost:3000/auth/callback` y `https://tu-dominio/auth/callback`.
 
-El registro pide nombre, correo y contraseña. El perfil se crea con rol `player`.
+El registro pide nombre, correo y contraseña y deja elegir rol:
+
+- **Jugador**: crea el perfil con rol `player`.
+- **Entrenador**: exige además el título o certificación federativa (PDF, JPG o PNG, máximo 10 MB), federación, número de título, precio por sesión, nivel de atletas, especialidades, idiomas y presentación. La cuenta se crea con rol `trainer` y el perfil de entrenador queda pendiente de verificación; un administrador revisa el título en `/app/admin/entrenadores` antes de publicarlo. Si algo falla a mitad del alta, se deshace el usuario y el archivo subido.
 
 ### 4. Primer administrador
 
@@ -157,31 +168,25 @@ where u.id = p.id
 
 Vuelve a iniciar sesión. El panel de administración aparece en la barra lateral.
 
-### 5. Vincular un entrenador con su cuenta
+### 5. Entrenadores y títulos
 
-El catálogo se siembra sin `user_id`. Para que un entrenador vea su panel:
+Los entrenadores nuevos se dan de alta desde `/registro?rol=entrenador` (o desde el panel de entrenador de un jugador con sesión). El alta sube el título al bucket privado `certifications`, crea el perfil de entrenador pendiente de verificación y cambia el rol de la cuenta a `trainer`. El administrador abre el título desde `/app/admin/entrenadores` o `/api/certificaciones/<trainerId>` (solo administrador o dueño) y verifica el perfil.
 
-1. Crea la cuenta del entrenador.
-2. Copia su UUID desde **Authentication → Users**.
-3. Ejecuta:
+Los perfiles sembrados por `supabase/seed.sql` no tienen `user_id`. Para vincular uno de ellos a una cuenta ya existente:
 
 ```sql
 update public.trainers
 set user_id = '<uuid-del-usuario>'
 where id = '<id-del-entrenador>';
-```
 
-También cambia su rol:
-
-```sql
 update public.profiles set role = 'trainer' where id = '<uuid-del-usuario>';
 ```
 
 ---
 
-## Stripe
+## Stripe y métodos de pago
 
-1. Crea los productos o usa precios dinámicos. El pago Pro está fijado en 9,90 € por 30 días en `src/lib/env.ts`.
+1. Crea los productos o usa precios dinámicos. El pago Pro está fijado en 9,90 € por 30 días en `src/lib/env.ts` (o en `STRIPE_PRICE_PRO_MONTHLY` si se define).
 2. Añade `STRIPE_SECRET_KEY`.
 3. Configura el webhook en **Developers → Webhooks**:
 
@@ -203,7 +208,19 @@ En local:
 stripe listen --forward-to localhost:3000/api/stripe/webhook
 ```
 
-El flujo crea un pedido en la base, abre Checkout y marca el pedido y la reserva como pagados cuando llega el webhook. Los reembolsos desde administración usan el `payment_intent` guardado.
+El flujo crea un pedido en la base, redirige a `/pago/checkout` y, desde ahí, el método elegido abre Stripe Checkout con `allowed_payment_method_types` (SDK de Stripe v23, API `2026-11-18.endive`). El webhook marca el pedido y la reserva como pagados y guarda el `payment_intent`; los reembolsos desde administración usan ese `payment_intent`.
+
+Métodos del checkout (`src/lib/payments.ts`):
+
+| Método | Tipo enviado a Stripe | Notas |
+|---|---|---|
+| Tarjeta de crédito o débito | `card` | Visa, Mastercard y American Express |
+| imagin | `card` | Tarjeta imagin o confirmación en la app de imagin |
+| Bizum | `bizum` | Hay que activar Bizum en la cuenta de Stripe |
+| PayPal | `paypal` | Hay que activar PayPal en la cuenta de Stripe |
+| Apple Pay o Google Pay | `card` | Stripe Checkout muestra las carteras si el dispositivo y el navegador las admiten |
+
+Si Stripe rechaza el método elegido porque no está activado en la cuenta, la ruta `/api/stripe/checkout` vuelve a `/pago/checkout` con el aviso correspondiente. La referencia del pedido codifica el método (`stripe_<método>_<sessionId>` en modo real, `demo_<método>_<detalle>_<order8>` en demo) sin cambiar el esquema SQL. Aquiles no recibe ni guarda los datos de la tarjeta: en modo real se introducen en Stripe Checkout y en demo el formulario es una simulación local.
 
 ---
 
@@ -302,15 +319,19 @@ src/
     app/                 Panel privado (medir, historial, progreso, planes, ajustes)
     app/admin/           Administración
     entrenadores/         Marketplace público y perfil
-    pago/                Checkout simulado, éxito y cancelación
+    pago/                Checkout con métodos, éxito y cancelación (/pago/demo redirige)
     precios/             Página pública de precios
-    actions/             Server Actions (auth, saltos, reservas, admin, aprendizaje)
+    actions/             Server Actions (auth, trainer, saltos, reservas, admin, aprendizaje)
     api/stripe/          Checkout y webhook
-  components/            UI reutilizable
+    api/certificaciones/ Visor de títulos de entrenador (admin o dueño)
+  components/            UI reutilizable (selector de rol, subida de título, métodos de pago)
   lib/
     data.ts              Capa de datos demo/Supabase
     demo-store.ts        Persistencia JSON del modo demo
     auth.ts              Sesión y roles
+    payments.ts          Catálogo de métodos de pago y referencias
+    certifications.ts    Subida, lectura y borrado de títulos de entrenador
+    trainer-options.ts   Especialidades, idiomas y niveles de entrenador
     analysis.ts          Motor local de análisis
     ai.ts                Enriquecimiento opcional con OpenAI
     types.ts             Tipos del dominio
@@ -318,6 +339,7 @@ supabase/
   migrations/0001_init.sql
   migrations/0002_activity.sql
   migrations/0003_grants.sql
+  migrations/0004_certifications.sql
   seed.sql
   promote_admin.sql
 ```
@@ -399,9 +421,10 @@ La administración funciona desde cualquier navegador en `/acceder` con la cuent
 
 ## Modo demo: límites
 
-- La base es un archivo JSON en `.data/demo-db.json`. No está pensada para varias instancias ni para producción.
+- La base es un archivo JSON en `.data/demo-db.json` (o `DEMO_DB_PATH`). No está pensada para varias instancias ni para producción.
 - Los vídeos no se suben: se conserva la medición y el análisis, no el archivo.
-- El pago se simula en `/pago/demo`; no se cobra nada.
+- Los títulos de entrenador en demo se guardan en `.data/certifications` (o `DEMO_CERTS_DIR`; en Vercel, `/tmp/certifications`).
+- El pago se simula en `/pago/checkout`; `/pago/demo` redirige al checkout o a precios. No se cobra nada.
 - Los usuarios demo tienen contraseñas conocidas. No reutilices este modo en un entorno público.
 - El botón de reinicio solo aparece en modo demo.
 

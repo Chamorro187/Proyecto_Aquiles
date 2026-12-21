@@ -19,23 +19,45 @@ import {
 } from "@/lib/two-factor";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { Profile } from "@/lib/types";
+import {
+  deleteCertification,
+  saveCertification,
+  validateCertification,
+} from "@/lib/certifications";
+import { createTrainerProfile } from "@/lib/data";
+import {
+  DEFAULT_TRAINER_BIO,
+  cleanTrainerLanguages,
+  cleanTrainerLevel,
+  cleanTrainerPriceCents,
+  cleanTrainerSpecialties,
+} from "@/lib/trainer-options";
+import type { Profile, Role } from "@/lib/types";
 
 function emailOf(value: FormDataEntryValue | null): string {
   return String(value ?? "").trim().toLowerCase();
 }
 
+function roleOf(formData: FormData): "player" | "trainer" {
+  return formData.get("role") === "entrenador" ? "trainer" : "player";
+}
+
+const TRAINER_REQUIRED = "Esta cuenta no es de entrenador. Entra como jugador.";
+
 export async function loginAction(formData: FormData): Promise<void> {
   const { locale, t } = await getT();
   const email = emailOf(formData.get("email"));
   const password = String(formData.get("password") ?? "");
-  const next = safeNextPath(formData.get("next"), "/app");
+  const role = roleOf(formData);
+  const wantsTrainer = role === "trainer";
+  let next = safeNextPath(formData.get("next"), wantsTrainer ? "/app/entrenador" : "/app");
+  if (wantsTrainer && next === "/app") next = "/app/entrenador";
   const demoQuick = formData.get("demo") === "1";
+  const errorUrl = (message: string) =>
+    `/acceder?error=${encodeURIComponent(message)}${wantsTrainer ? "&rol=entrenador" : ""}&next=${encodeURIComponent(next)}`;
 
   if (!email || !password) {
-    redirect(
-      `/acceder?error=${encodeURIComponent(t("Completa correo y contraseña"))}&next=${encodeURIComponent(next)}`,
-    );
+    redirect(errorUrl(t("Completa correo y contraseña")));
   }
 
   if (isDemoMode()) {
@@ -44,12 +66,13 @@ export async function loginAction(formData: FormData): Promise<void> {
       (item) => item.email.toLowerCase() === email && item.password === password,
     );
     if (!user) {
-      redirect(
-        `/acceder?error=${encodeURIComponent(t("Correo o contraseña incorrectos"))}&next=${encodeURIComponent(next)}`,
-      );
+      redirect(errorUrl(t("Correo o contraseña incorrectos")));
     }
     if (user.suspended) {
       redirect("/suspendido");
+    }
+    if (wantsTrainer && user.role !== "trainer" && user.role !== "admin") {
+      redirect(errorUrl(t(TRAINER_REQUIRED)));
     }
     if (user.twoFactorEnabled) {
       const { code } = await issueChallenge({
@@ -111,9 +134,7 @@ export async function loginAction(formData: FormData): Promise<void> {
           redirect("/registro/verificar?reenviado=1");
         }
         await clearChallenge();
-        redirect(
-          `/acceder?error=${encodeURIComponent(t("No se pudo enviar el código de verificación. Inténtalo de nuevo"))}&next=${encodeURIComponent(next)}`,
-        );
+        redirect(errorUrl(t("No se pudo enviar el código de verificación. Inténtalo de nuevo")));
       }
     }
 
@@ -121,7 +142,7 @@ export async function loginAction(formData: FormData): Promise<void> {
       tokenResponse.status === 429
         ? t("Demasiados intentos. Espera un momento antes de volver a probar")
         : t("Correo o contraseña incorrectos");
-    redirect(`/acceder?error=${encodeURIComponent(message)}&next=${encodeURIComponent(next)}`);
+    redirect(errorUrl(message));
   }
   const session = (await tokenResponse.json()) as {
     access_token: string;
@@ -132,11 +153,15 @@ export async function loginAction(formData: FormData): Promise<void> {
   const admin = createSupabaseAdminClient();
   const { data: profile } = await admin
     .from("profiles")
-    .select("email, full_name, suspended, two_factor_enabled")
+    .select("email, full_name, suspended, two_factor_enabled, role")
     .eq("id", session.user.id)
     .maybeSingle();
   if (profile?.suspended) {
     redirect("/suspendido");
+  }
+  const profileRole = (profile?.role as Role | null) ?? "player";
+  if (wantsTrainer && profileRole !== "trainer" && profileRole !== "admin") {
+    redirect(errorUrl(t(TRAINER_REQUIRED)));
   }
   if (profile?.two_factor_enabled) {
     const accountEmail = (profile.email as string | null) || session.user.email || email;
@@ -151,9 +176,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     const delivery = await deliverLoginCode(accountEmail, name, code, locale);
     if (!delivery.delivered) {
       await clearChallenge();
-      redirect(
-        `/acceder?error=${encodeURIComponent(t("No se pudo enviar el código de verificación. Inténtalo de nuevo"))}&next=${encodeURIComponent(next)}`,
-      );
+      redirect(errorUrl(t("No se pudo enviar el código de verificación. Inténtalo de nuevo")));
     }
     redirect("/acceder/codigo");
   }
@@ -164,7 +187,7 @@ export async function loginAction(formData: FormData): Promise<void> {
     refresh_token: session.refresh_token,
   });
   if (error) {
-    redirect(`/acceder?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
+    redirect(errorUrl(error.message));
   }
   await recordLogin(session.user.id, "password");
   redirect(next);
@@ -172,52 +195,134 @@ export async function loginAction(formData: FormData): Promise<void> {
 
 export async function registerAction(formData: FormData): Promise<void> {
   const { locale, t } = await getT();
+  const role = roleOf(formData);
+  const isTrainer = role === "trainer";
   const fullName = String(formData.get("fullName") ?? "").trim();
   const email = emailOf(formData.get("email"));
   const password = String(formData.get("password") ?? "");
   const accepted = formData.get("accepted") === "on";
 
-  if (fullName.length < 2) {
-    redirect(`/registro?error=${encodeURIComponent(t("Escribe tu nombre"))}`);
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    redirect(`/registro?error=${encodeURIComponent(t("Correo no válido"))}`);
-  }
-  if (password.length < 8) {
-    redirect(`/registro?error=${encodeURIComponent(t("La contraseña necesita 8 caracteres como mínimo"))}`);
-  }
-  if (!accepted) {
-    redirect(`/registro?error=${encodeURIComponent(t("Acepta las condiciones para continuar"))}`);
+  const fail = (message: string): never => {
+    const params = new URLSearchParams();
+    if (isTrainer) params.set("rol", "entrenador");
+    params.set("error", message);
+    redirect(`/registro?${params.toString()}`);
+  };
+
+  if (fullName.length < 2) fail(t("Escribe tu nombre"));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(t("Correo no válido"));
+  if (password.length < 8) fail(t("La contraseña necesita 8 caracteres como mínimo"));
+  if (!accepted) fail(t("Acepta las condiciones para continuar"));
+
+  let trainerFields: {
+    federation: string;
+    certificationId: string;
+    priceCents: number;
+    specialties: string[];
+    languages: string[];
+    level: "Principiante" | "Intermedio" | "Avanzado" | "Todos";
+    bio: string;
+  } | null = null;
+  let certFile: File | null = null;
+
+  if (isTrainer) {
+    const federation = String(formData.get("federation") ?? "").trim();
+    const certificationId = String(formData.get("certificationId") ?? "").trim();
+    if (federation.length < 2) fail(t("Escribe tu federación o entidad certificadora"));
+    if (certificationId.length < 3) fail(t("Escribe el número de tu título"));
+
+    const rawFile = formData.get("certification");
+    const check = validateCertification(rawFile);
+    if (!check.ok) {
+      fail(
+        check.code === "missing"
+          ? t("Sube tu título de entrenador para continuar")
+          : check.code === "size"
+            ? t("El título no puede superar 10 MB")
+            : t("El título debe ser PDF, JPG o PNG"),
+      );
+    }
+    certFile = rawFile as File;
+    trainerFields = {
+      federation,
+      certificationId,
+      priceCents: cleanTrainerPriceCents(formData.get("price")),
+      specialties: cleanTrainerSpecialties(formData.getAll("specialties")),
+      languages: cleanTrainerLanguages(formData.getAll("languages")),
+      level: cleanTrainerLevel(formData.get("level")),
+      bio: String(formData.get("bio") ?? "").trim().slice(0, 1200) || DEFAULT_TRAINER_BIO,
+    };
   }
 
+  const next = isTrainer ? "/app/entrenador?bienvenida=1" : "/app?bienvenida=1";
+  const saveTitleError = t("No se pudo guardar el título de entrenador. Inténtalo de nuevo");
+
   if (isDemoMode()) {
+    const existing = await readDb();
+    if (existing.users.some((user) => user.email.toLowerCase() === email)) {
+      fail(t("Ese correo ya tiene cuenta"));
+    }
+
     const id = randomUUID();
-    await updateDb((db) => {
-      if (db.users.some((user) => user.email.toLowerCase() === email)) {
-        throw new Error("Ese correo ya tiene cuenta.");
+    let savedCert: { path: string; fileName: string } | null = null;
+    if (isTrainer && certFile) {
+      try {
+        savedCert = await saveCertification(id, certFile);
+      } catch (cause) {
+        console.error("[registro] título (demo):", cause);
+        fail(saveTitleError);
       }
-      const profile: Profile = {
-        id,
-        email,
-        fullName,
-        role: "player",
-        avatarUrl: null,
-        heightCm: null,
-        level: "Principiante",
-        goal: "Mejorar mi salto",
-        proUntil: null,
-        suspended: false,
-        createdAt: new Date().toISOString(),
-      };
-      db.users.push({ ...profile, password });
-    }).catch(() => {
-      redirect(`/registro?error=${encodeURIComponent(t("Ese correo ya tiene cuenta"))}`);
-    });
+    }
+
+    try {
+      await updateDb((db) => {
+        if (db.users.some((user) => user.email.toLowerCase() === email)) {
+          throw new Error("Ese correo ya tiene cuenta.");
+        }
+        const profile: Profile = {
+          id,
+          email,
+          fullName,
+          role,
+          avatarUrl: null,
+          heightCm: null,
+          level: "Principiante",
+          goal: isTrainer ? "Entrenar saltadores" : "Mejorar mi salto",
+          proUntil: null,
+          suspended: false,
+          createdAt: new Date().toISOString(),
+        };
+        db.users.push({ ...profile, password });
+      });
+    } catch (cause) {
+      if (savedCert) await deleteCertification(savedCert.path);
+      fail(cause instanceof Error ? t(cause.message) : t("Ese correo ya tiene cuenta"));
+    }
+
+    if (isTrainer && trainerFields && savedCert) {
+      try {
+        await createTrainerProfile({
+          userId: id,
+          displayName: fullName,
+          ...trainerFields,
+          certificationPath: savedCert.path,
+          certificationFileName: savedCert.fileName,
+        });
+      } catch (cause) {
+        console.error("[registro] perfil de entrenador (demo):", cause);
+        await updateDb((db) => {
+          db.users = db.users.filter((user) => user.id !== id);
+        });
+        await deleteCertification(savedCert.path);
+        fail(saveTitleError);
+      }
+    }
+
     const { code } = await issueChallenge({
       uid: id,
       email,
       name: fullName,
-      next: "/app?bienvenida=1",
+      next,
       purpose: "register",
     });
     // En demo no se envía correo real: el código se muestra en la pantalla de verificación.
@@ -232,20 +337,50 @@ export async function registerAction(formData: FormData): Promise<void> {
     email,
     password,
     email_confirm: false,
-    user_metadata: { full_name: fullName },
+    user_metadata: {
+      full_name: fullName,
+      ...(isTrainer ? { role: "trainer" } : {}),
+    },
   });
   if (error || !created.user) {
     const already = /already|registered|exists/i.test(error?.message ?? "");
-    redirect(
-      `/registro?error=${encodeURIComponent(already ? t("Ese correo ya tiene cuenta") : (error?.message ?? t("No se pudo crear la cuenta")))}`,
-    );
+    fail(already ? t("Ese correo ya tiene cuenta") : (error?.message ?? t("No se pudo crear la cuenta")));
+  }
+
+  const userId = created.user!.id;
+
+  if (isTrainer && trainerFields && certFile) {
+    let savedCert: { path: string; fileName: string } | null = null;
+    try {
+      savedCert = await saveCertification(userId, certFile);
+      await createTrainerProfile({
+        userId,
+        displayName: fullName,
+        ...trainerFields,
+        certificationFileName: savedCert.fileName,
+      });
+      const { error: roleError } = await admin
+        .from("profiles")
+        .update({ role: "trainer" })
+        .eq("id", userId);
+      if (roleError) throw new Error(roleError.message);
+    } catch (cause) {
+      console.error("[registro] alta de entrenador:", cause);
+      if (savedCert) await deleteCertification(savedCert.path);
+      try {
+        await admin.auth.admin.deleteUser(userId);
+      } catch (cleanupError) {
+        console.error("[registro] limpieza de usuario:", cleanupError);
+      }
+      fail(saveTitleError);
+    }
   }
 
   const { code } = await issueChallenge({
-    uid: created.user.id,
+    uid: userId,
     email,
     name: fullName,
-    next: "/app?bienvenida=1",
+    next,
     purpose: "register",
   });
   const delivery = await deliverRegisterCode(email, fullName, code, locale);
@@ -261,15 +396,15 @@ export async function registerAction(formData: FormData): Promise<void> {
   // se entrega y la verificación por código queda activa.
   console.warn("[registro] No se pudo enviar el código de verificación:", delivery.error);
   await clearChallenge();
-  await admin.auth.admin.updateUserById(created.user.id, { email_confirm: true });
+  await admin.auth.admin.updateUserById(userId, { email_confirm: true });
 
   const supabase = await createSupabaseServerClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
   if (signInError) {
     redirect(`/acceder?error=${encodeURIComponent(signInError.message)}`);
   }
-  await recordLogin(created.user.id, "registro");
-  redirect("/app?bienvenida=1");
+  await recordLogin(userId, "registro");
+  redirect(next);
 }
 
 export async function verifyRegistrationAction(formData: FormData): Promise<void> {
@@ -277,6 +412,8 @@ export async function verifyRegistrationAction(formData: FormData): Promise<void
   const code = String(formData.get("code") ?? "");
   const verifyError = (message: string) =>
     `/registro/verificar?error=${encodeURIComponent(message)}`;
+  const trainerQuery = (nextPath: string) =>
+    safeNextPath(nextPath, "/app").startsWith("/app/entrenador") ? "&rol=entrenador" : "";
 
   if (code.replace(/\D/g, "").length !== 6) {
     redirect(verifyError(t("El código tiene 6 dígitos")));
@@ -299,6 +436,7 @@ export async function verifyRegistrationAction(formData: FormData): Promise<void
   if (challenge.purpose !== "register") {
     redirect(`/acceder/codigo?error=${encodeURIComponent(t("El código tiene 6 dígitos"))}`);
   }
+  const destination = safeNextPath(challenge.next, "/app?bienvenida=1");
 
   if (isDemoMode()) {
     const db = await readDb();
@@ -311,7 +449,7 @@ export async function verifyRegistrationAction(formData: FormData): Promise<void
     }
     await recordLogin(user.id, "registro");
     await setDemoSession(user.id);
-    redirect("/app?bienvenida=1");
+    redirect(destination);
   }
 
   const admin = createSupabaseAdminClient();
@@ -334,7 +472,9 @@ export async function verifyRegistrationAction(formData: FormData): Promise<void
     redirect(`/registro?error=${encodeURIComponent(error.message)}`);
   }
 
-  redirect(`/acceder?mensaje=verificado&email=${encodeURIComponent(challenge.email)}`);
+  redirect(
+    `/acceder?mensaje=verificado&email=${encodeURIComponent(challenge.email)}&next=${encodeURIComponent(destination)}${trainerQuery(destination)}`,
+  );
 }
 
 export async function resendRegistrationAction(): Promise<void> {

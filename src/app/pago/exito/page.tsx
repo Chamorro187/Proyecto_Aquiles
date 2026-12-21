@@ -6,6 +6,12 @@ import { isDemoMode, stripeEnabled } from "@/lib/env";
 import { getStripe } from "@/lib/stripe";
 import { euro } from "@/lib/format";
 import { getT } from "@/lib/i18n";
+import {
+  buildStripeReference,
+  isPaymentMethodId,
+  paymentMethodFromReference,
+  paymentMethodInfo,
+} from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +41,11 @@ export default async function SuccessPage({
         if (session.payment_status === "paid") {
           const paymentIntent =
             typeof session.payment_intent === "string" ? session.payment_intent : null;
-          await markOrderPaid(metadataOrder, session.id, paymentIntent);
+          const selected = session.metadata?.payment_method;
+          const reference = isPaymentMethodId(selected)
+            ? buildStripeReference(selected, session.id)
+            : session.id;
+          await markOrderPaid(metadataOrder, reference, paymentIntent);
         }
       }
     } catch {
@@ -46,6 +56,7 @@ export default async function SuccessPage({
   const order = orderId ? await getOrder(orderId) : null;
   const owned = order && order.userId === user.id ? order : null;
   const paid = owned?.status === "paid";
+  const paidMethod = paymentMethodFromReference(owned?.stripeSessionId);
 
   return (
     <div className="pay-page">
@@ -78,6 +89,12 @@ export default async function SuccessPage({
               <span>{t("Importe")}</span>
               <strong>{euro(owned.amountCents, locale)}</strong>
             </div>
+            {paidMethod && (
+              <div>
+                <span>{t("Método de pago")}</span>
+                <strong>{t(paymentMethodInfo(paidMethod).label)}</strong>
+              </div>
+            )}
             <div>
               <span>{t("Referencia")}</span>
               <strong className="pay-ref">{owned.stripeSessionId ?? owned.id.slice(0, 12)}</strong>

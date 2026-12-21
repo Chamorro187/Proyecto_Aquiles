@@ -15,6 +15,8 @@ import { startProAction } from "@/app/actions/bookings";
 import { dateLong, euro, statusLabel } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { proPriceCents } from "@/lib/env";
+import { PaymentBrands } from "@/components/payment-brands";
+import { paymentMethodFromReference, paymentMethodInfo } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +57,7 @@ export default async function SubscriptionPage({
           <h1>{t("Tu plan.")}</h1>
           <p className="page-sub">
             {t(
-              "El plan Base incluye tres análisis al mes. Pro quita el límite y añade comparativas completas. Se paga con Stripe y se cancela cuando quieras.",
+              "El plan Base incluye tres análisis al mes. Pro quita el límite y añade comparativas completas. Paga con tarjeta, imagin, Bizum, PayPal o Apple/Google Pay.",
             )}
           </p>
         </div>
@@ -143,6 +145,10 @@ export default async function SubscriptionPage({
               <CreditCard size={17} /> {pro ? t("Renovar 30 días") : t("Activar Pro")}
             </button>
           </form>
+          <div className="price-methods">
+            <span>{t("Métodos aceptados")}</span>
+            <PaymentBrands />
+          </div>
           <p className="pro-offer-note">
             {t("Pago único de {price} por 30 días. Sin renovación automática, sin sorpresas.", {
               price: euro(price, locale),
@@ -185,7 +191,15 @@ export default async function SubscriptionPage({
                         {statusLabel(order.status, locale)}
                       </span>
                     </td>
-                    <td className="tiny muted">{order.stripeSessionId ?? "—"}</td>
+                    <td className="tiny muted">
+                      {(() => {
+                        const paidMethod = paymentMethodFromReference(order.stripeSessionId);
+                        return paidMethod ? (
+                          <b className="pay-method-tag">{t(paymentMethodInfo(paidMethod).label)}</b>
+                        ) : null;
+                      })()}
+                      <span className="pay-ref-text">{order.stripeSessionId ?? "—"}</span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -204,7 +218,7 @@ export default async function SubscriptionPage({
       <div className="billing-note">
         <ShieldCheck size={18} />
         <p>
-          {t("Los pagos se procesan en Stripe con el correo")} <b>{user.email}</b>.{" "}
+          {t("Los pagos se procesan con Stripe o en modo demo con el correo")} <b>{user.email}</b>.{" "}
           {t(
             "Aquiles no almacena números de tarjeta. Si necesitas una factura, el justificante de Stripe sirve como comprobante.",
           )}

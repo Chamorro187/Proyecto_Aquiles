@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  UserRound,
 } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -82,7 +83,7 @@ export default async function HomePage() {
                 )}
               </p>
               <div className="hero-cta">
-                <Link href="/registro" className="btn btn-primary btn-lg">
+                <Link href="/registro?rol=jugador" className="btn btn-primary btn-lg">
                   {t("Medir mi primer salto")} <ArrowUpRight size={18} />
                 </Link>
                 <Link href="/entrenadores" className="btn btn-outline btn-lg">
@@ -105,6 +106,94 @@ export default async function HomePage() {
               </dl>
             </div>
             <HeroRuler />
+          </div>
+        </section>
+
+        <section className="role-start" id="empezar">
+          <div className="shell">
+            <div className="section-head split-head">
+              <div>
+                <p className="eyebrow">{t("Empieza ahora")}</p>
+                <h2>{t("Elige cómo quieres entrar.")}</h2>
+              </div>
+              <div className="head-aside">
+                <p>
+                  {t(
+                    "Puedes empezar como jugador para medir y entrenar tu salto, o como entrenador para subir tu título y recibir reservas.",
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="role-start-grid">
+              <article className="role-card">
+                <div className="role-card-top">
+                  <span className="role-card-icon" aria-hidden="true">
+                    <UserRound size={24} />
+                  </span>
+                  <span className="badge badge-soft">{t("Jugador")}</span>
+                </div>
+                <h3>{t("Mide, entiende y entrena tu salto.")}</h3>
+                <p>
+                  {t(
+                    "Crea tu cuenta gratis, mide tu primer salto y reserva sesiones con entrenadores certificados cuando lo necesites.",
+                  )}
+                </p>
+                <ul className="check-list">
+                  <li>
+                    <Check size={16} /> {t("Medición de salto y análisis técnico desde el móvil.")}
+                  </li>
+                  <li>
+                    <Check size={16} /> {t("Historial, progreso y planes de entrenamiento.")}
+                  </li>
+                  <li>
+                    <Check size={16} /> {t("Reserva y paga sesiones con entrenadores verificados.")}
+                  </li>
+                </ul>
+                <div className="role-card-actions">
+                  <Link href="/registro?rol=jugador" className="btn btn-primary">
+                    {t("Empezar como jugador")} <ArrowRight size={16} />
+                  </Link>
+                  <Link href="/acceder?rol=jugador" className="btn btn-ghost">
+                    {t("Entrar como jugador")}
+                  </Link>
+                </div>
+              </article>
+
+              <article className="role-card role-card-trainer">
+                <div className="role-card-top">
+                  <span className="role-card-icon" aria-hidden="true">
+                    <GraduationCap size={24} />
+                  </span>
+                  <span className="badge badge-accent">{t("Entrenador")}</span>
+                </div>
+                <h3>{t("Entrena, cobra tus sesiones y gestiona tu agenda.")}</h3>
+                <p>
+                  {t(
+                    "Da de alta tu perfil profesional subiendo tu título de entrenador. Un administrador revisa la certificación antes de publicar tu perfil.",
+                  )}
+                </p>
+                <ul className="check-list">
+                  <li>
+                    <Check size={16} /> {t("Título obligatorio desde el primer paso del registro.")}
+                  </li>
+                  <li>
+                    <Check size={16} /> {t("Panel con agenda, ingresos y valoraciones.")}
+                  </li>
+                  <li>
+                    <Check size={16} /> {t("Cobros con tarjeta, imagin, Bizum, PayPal o carteras.")}
+                  </li>
+                </ul>
+                <div className="role-card-actions">
+                  <Link href="/registro?rol=entrenador" className="btn btn-primary">
+                    {t("Empezar como entrenador")} <ArrowRight size={16} />
+                  </Link>
+                  <Link href="/acceder?rol=entrenador" className="btn btn-ghost">
+                    {t("Entrar como entrenador")}
+                  </Link>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 

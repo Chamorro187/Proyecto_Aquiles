@@ -2,6 +2,7 @@ import {
   Award,
   BadgeCheck,
   CircleAlert,
+  FileText,
   Languages,
   MapPin,
   ShieldOff,
@@ -10,6 +11,7 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import { listAllTrainersAdmin } from "@/lib/data";
 import { adminVerifyTrainerAction } from "@/app/actions/admin";
+import { trainerHasCertification } from "@/lib/certifications";
 import { euro } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 
@@ -29,6 +31,10 @@ export default async function AdminTrainersPage({
   await requireAdmin();
   const params = await searchParams;
   const trainers = await listAllTrainersAdmin();
+  const titleChecks = await Promise.all(
+    trainers.map(async (trainer) => [trainer.id, await trainerHasCertification(trainer)] as const),
+  );
+  const withTitle = new Set(titleChecks.filter(([, has]) => has).map(([id]) => id));
   const pending = trainers.filter((trainer) => !trainer.verified);
   const verified = trainers.filter((trainer) => trainer.verified);
 
@@ -40,7 +46,7 @@ export default async function AdminTrainersPage({
           <h1>{t("Certificaciones.")}</h1>
           <p className="page-sub">
             {t(
-              "Revisa la federación y el número de certificación antes de verificar. Un perfil sin verificar no aparece en el marketplace público ni acepta reservas.",
+              "Revisa el título subido, la federación y el número de certificación antes de verificar. Un perfil sin verificar no aparece en el marketplace público ni acepta reservas.",
             )}
           </p>
         </div>
@@ -90,6 +96,18 @@ export default async function AdminTrainersPage({
                   </div>
                 </div>
                 <div className="admin-trainer-actions">
+                  {withTitle.has(trainer.id) ? (
+                    <a
+                      href={`/api/certificaciones/${trainer.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-outline btn-sm"
+                    >
+                      <FileText size={14} /> {t("Ver título")}
+                    </a>
+                  ) : (
+                    <span className="badge badge-danger">{t("Sin título")}</span>
+                  )}
                   <span className="badge badge-pending">{t("Sin verificar")}</span>
                   <form action={adminVerifyTrainerAction}>
                     <input type="hidden" name="trainerId" value={trainer.id} />
@@ -136,6 +154,16 @@ export default async function AdminTrainersPage({
                   <span>{t("{n} sesiones", { n: trainer.sessionsCount })}</span>
                 </div>
                 <div className="admin-trainer-actions">
+                  {withTitle.has(trainer.id) && (
+                    <a
+                      href={`/api/certificaciones/${trainer.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-ghost btn-sm"
+                    >
+                      <FileText size={14} /> {t("Ver título")}
+                    </a>
+                  )}
                   <span className="badge badge-verified">
                     <BadgeCheck size={11} /> {t("Verificado")}
                   </span>

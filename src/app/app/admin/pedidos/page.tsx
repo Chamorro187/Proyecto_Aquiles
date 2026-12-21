@@ -12,6 +12,7 @@ import { listAllBookingsAdmin, listAllOrdersAdmin } from "@/lib/data";
 import { adminRefundOrderAction, adminSetBookingStatusAction } from "@/app/actions/admin";
 import { dateLong, dateTime, euro, statusLabel } from "@/lib/format";
 import { getT } from "@/lib/i18n";
+import { paymentMethodFromReference, paymentMethodInfo } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -117,7 +118,7 @@ export default async function AdminOrdersPage({
                   <th>{t("Usuario")}</th>
                   <th>{t("Concepto")}</th>
                   <th>{t("Importe")}</th>
-                  <th>{t("Sesión Stripe")}</th>
+                  <th>{t("Método / referencia")}</th>
                   <th>{t("Estado")}</th>
                   <th>{t("Acción")}</th>
                 </tr>
@@ -136,7 +137,15 @@ export default async function AdminOrdersPage({
                       </div>
                     </td>
                     <td className="numeric">{euro(order.amountCents, locale)}</td>
-                    <td className="tiny muted">{order.stripeSessionId ?? "—"}</td>
+                    <td className="tiny muted">
+                      {(() => {
+                        const paidMethod = paymentMethodFromReference(order.stripeSessionId);
+                        return paidMethod ? (
+                          <b className="pay-method-tag">{t(paymentMethodInfo(paidMethod).label)}</b>
+                        ) : null;
+                      })()}
+                      <span className="pay-ref-text">{order.stripeSessionId ?? "—"}</span>
+                    </td>
                     <td>
                       <span
                         className={

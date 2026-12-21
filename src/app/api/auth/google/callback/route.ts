@@ -35,12 +35,18 @@ type AccountRow = {
   full_name: string | null;
   avatar_url: string | null;
   suspended: boolean;
+  role: "player" | "trainer" | "admin" | null;
 };
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
   const params = request.nextUrl.searchParams;
   const next = safeNextPath(request.cookies.get("aq_google_next")?.value, "/app");
+  const wantsTrainer = next.startsWith("/app/entrenador");
+  const trainerMismatch = () =>
+    clearGoogleCookies(
+      NextResponse.redirect(new URL("/acceder?error=cuenta_no_entrenador&rol=entrenador", origin)),
+    );
   const fail = (code: string) => {
     const url = new URL("/acceder", origin);
     url.searchParams.set("error", code);
@@ -115,6 +121,9 @@ export async function GET(request: NextRequest) {
     if (suspended) {
       return clearGoogleCookies(NextResponse.redirect(new URL("/suspendido", origin)));
     }
+    if (wantsTrainer && user.role !== "trainer" && user.role !== "admin") {
+      return trainerMismatch();
+    }
 
     try {
       await recordLogin(user.id, "google");
@@ -142,7 +151,7 @@ export async function GET(request: NextRequest) {
   const admin = createSupabaseAdminClient();
   const { data: accountRaw, error: accountError } = await admin
     .from("profiles")
-    .select("email, full_name, avatar_url, suspended")
+    .select("email, full_name, avatar_url, suspended, role")
     .eq("id", userId)
     .maybeSingle();
   if (accountError) console.error("[google] lectura del perfil:", accountError.message);
@@ -174,6 +183,12 @@ export async function GET(request: NextRequest) {
   if (account?.suspended) {
     await supabase.auth.signOut();
     return clearGoogleCookies(NextResponse.redirect(new URL("/suspendido", origin)));
+  }
+
+  const accountRole = account?.role ?? "player";
+  if (wantsTrainer && accountRole !== "trainer" && accountRole !== "admin") {
+    await supabase.auth.signOut();
+    return trainerMismatch();
   }
 
   try {

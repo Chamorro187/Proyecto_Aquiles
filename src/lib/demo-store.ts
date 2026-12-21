@@ -12,10 +12,40 @@ const FILE =
   process.env.DEMO_DB_PATH ??
   path.join(SERVERLESS ? "/tmp" : process.cwd(), ".data", "demo-db.json");
 
-let cache: DemoDB | null = null;
-let loadPromise: Promise<DemoDB> | null = null;
-let queue: Promise<unknown> = Promise.resolve();
-let canPersist = true;
+type DemoStore = {
+  cache: DemoDB | null;
+  loadPromise: Promise<DemoDB> | null;
+  queue: Promise<unknown>;
+  canPersist: boolean;
+};
+
+// Los server actions invocados desde componentes cliente se compilan en una
+// capa con su propia copia de este módulo. El estado compartido vive en
+// globalThis para que la capa de acciones y la de páginas lean la misma caché
+// y compartan la cola de escritura.
+const globalStore = globalThis as typeof globalThis & {
+  __aquilesDemoStore?: DemoStore;
+};
+const store =
+  (globalStore.__aquilesDemoStore ??= {
+    cache: null,
+    loadPromise: null,
+    queue: Promise.resolve(),
+    canPersist: true,
+  });
+
+async function persist(db: DemoDB): Promise<void> {
+  if (!store.canPersist) return;
+  try {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const tmp = `${FILE}.${process.pid}.${randomUUID()}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
+    await fs.rename(tmp, FILE);
+  } catch {
+    // Sin disco escribible la demo sigue en memoria; se pierde al reiniciar.
+    store.canPersist = false;
+  }
+}
 
 async function init(): Promise<DemoDB> {
   try {
@@ -28,35 +58,22 @@ async function init(): Promise<DemoDB> {
       user.lastSeenAt ??= null;
       user.lastAuthMethod ??= null;
     }
-    cache = parsed;
+    store.cache = parsed;
   } catch {
-    cache = createSeedDb();
-    await persist(cache);
+    store.cache = createSeedDb();
+    await persist(store.cache);
   }
-  return cache;
+  return store.cache;
 }
 
 async function load(): Promise<DemoDB> {
-  if (cache) return cache;
-  if (!loadPromise) {
-    loadPromise = init().finally(() => {
-      loadPromise = null;
+  if (store.cache) return store.cache;
+  if (!store.loadPromise) {
+    store.loadPromise = init().finally(() => {
+      store.loadPromise = null;
     });
   }
-  return loadPromise;
-}
-
-async function persist(db: DemoDB): Promise<void> {
-  if (!canPersist) return;
-  try {
-    await fs.mkdir(path.dirname(FILE), { recursive: true });
-    const tmp = `${FILE}.${process.pid}.${randomUUID()}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
-    await fs.rename(tmp, FILE);
-  } catch {
-    // Sin disco escribible la demo sigue en memoria; se pierde al reiniciar.
-    canPersist = false;
-  }
+  return store.loadPromise;
 }
 
 /** Devuelve una copia para que nadie mute el estado fuera de updateDb. */
@@ -65,15 +82,15 @@ export async function readDb(): Promise<DemoDB> {
 }
 
 export function updateDb<T>(mutator: (db: DemoDB) => T | Promise<T>): Promise<T> {
-  const run = queue.then(async () => {
+  const run = store.queue.then(async () => {
     const db = await load();
     const next = structuredClone(db);
     const result = await mutator(next);
-    cache = next;
+    store.cache = next;
     await persist(next);
     return result;
   });
-  queue = run.then(
+  store.queue = run.then(
     () => undefined,
     () => undefined,
   );
@@ -82,6 +99,6 @@ export function updateDb<T>(mutator: (db: DemoDB) => T | Promise<T>): Promise<T>
 
 export async function resetDemoDb(): Promise<void> {
   const db = createSeedDb();
-  cache = db;
+  store.cache = db;
   await persist(db);
 }

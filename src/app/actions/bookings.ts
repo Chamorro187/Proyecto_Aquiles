@@ -8,21 +8,24 @@ import {
   createOrder,
   createReview,
   getBooking,
+  getOrder,
   getTrainer,
   getTrainerByUserId,
   markOrderPaid,
   updateBookingStatus,
 } from "@/lib/data";
-import { isDemoMode, stripeEnabled } from "@/lib/env";
+import { isDemoMode, proPriceCents, stripeEnabled } from "@/lib/env";
 import { getT } from "@/lib/i18n";
+import {
+  buildDemoReference,
+  isPaymentMethodId,
+  methodNeedsCardData,
+} from "@/lib/payments";
 
-// En demo no se pasa por la ruta de API: el POST del formulario de pago
-// acabaría en /api/stripe/checkout (solo GET) y devolvería 405.
+// Todo pago pasa primero por el checkout de Aquiles, donde se elige el método.
+// En modo real, el botón del checkout lleva a /api/stripe/checkout con el método.
 function checkoutPath(orderId: string): string {
-  if (isDemoMode() || !stripeEnabled()) {
-    return `/pago/demo?order=${orderId}`;
-  }
-  return `/api/stripe/checkout?order=${orderId}`;
+  return `/pago/checkout?order=${encodeURIComponent(orderId)}`;
 }
 
 export async function createBookingAction(formData: FormData): Promise<void> {
@@ -65,25 +68,48 @@ export async function startBookingPaymentAction(formData: FormData): Promise<voi
 
 export async function startProAction(): Promise<void> {
   const user = await requireUser("/precios");
-  const order = await createOrder(user, "pro", 990);
+  const order = await createOrder(user, "pro", proPriceCents());
   redirect(checkoutPath(order.id));
 }
 
 export async function demoPayAction(formData: FormData): Promise<void> {
   const { t } = await getT();
-  const user = await requireUser("/app");
   const orderId = String(formData.get("orderId") ?? "");
+  const user = await requireUser(`/pago/checkout?order=${encodeURIComponent(orderId)}`);
+  const rawMethod = formData.get("method");
+  const method = isPaymentMethodId(rawMethod) ? rawMethod : "card";
+  const detail = String(formData.get("detail") ?? "")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(-6);
+
   if (!isDemoMode() && stripeEnabled()) {
     redirect(
       `/pago/cancelado?error=${encodeURIComponent(t("El pago de prueba está desactivado"))}`,
     );
   }
-  const { getOrder } = await import("@/lib/data");
+
   const order = await getOrder(orderId);
   if (!order || order.userId !== user.id) {
     redirect(`/pago/cancelado?error=${encodeURIComponent(t("Pedido no encontrado"))}`);
   }
-  await markOrderPaid(order.id, `demo_${order.id}`, null);
+  if (order.status === "paid") {
+    redirect(`/pago/exito?order=${order.id}`);
+  }
+
+  // El formulario solo envía los últimos dígitos; se comprueba que el método traiga su dato.
+  if (methodNeedsCardData(method) && !/^\d{4}$/.test(detail)) {
+    redirect(
+      `/pago/checkout?order=${order.id}&error=${encodeURIComponent(t("El número de tarjeta no es válido."))}`,
+    );
+  }
+  if (method === "bizum" && !/^\d{4}$/.test(detail)) {
+    redirect(
+      `/pago/checkout?order=${order.id}&error=${encodeURIComponent(t("Escribe un móvil español de 9 cifras."))}`,
+    );
+  }
+
+  const reference = buildDemoReference(method, detail || method, order.id);
+  await markOrderPaid(order.id, reference, null);
   revalidatePath("/app", "layout");
   redirect(`/pago/exito?demo=1&order=${order.id}`);
 }

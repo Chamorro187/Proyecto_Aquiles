@@ -9,10 +9,13 @@ export async function AuthShell({
   children,
   title,
   subtitle,
+  wide = false,
 }: {
   children: React.ReactNode;
   title: string;
   subtitle: string;
+  /** Formularios largos (alta de entrenador con título y datos profesionales). */
+  wide?: boolean;
 }) {
   const { t } = await getT();
   return (
@@ -53,7 +56,7 @@ export async function AuthShell({
           </Link>
           <span className="tiny muted">{t("Proyecto Aquiles · 2026")}</span>
         </div>
-        <div className="auth-card">
+        <div className={wide ? "auth-card auth-card-wide" : "auth-card"}>
           <header>
             <p className="eyebrow">{subtitle}</p>
             <h2>{title}</h2>

@@ -238,7 +238,7 @@ export default async function TrainerDetailPage({
                     <Clock size={15} /> {t("60 min por videollamada")}
                   </li>
                   <li>
-                    <Wallet size={15} /> {t("Pago seguro con Stripe")}
+                    <Wallet size={15} /> {t("Pago seguro: tarjeta, imagin, Bizum, PayPal o cartera")}
                   </li>
                 </ul>
 
@@ -297,7 +297,7 @@ export default async function TrainerDetailPage({
                     >
                       {t("Entrar para reservar")}
                     </Link>
-                    <Link href="/registro" className="btn btn-ghost btn-block">
+                    <Link href="/registro?rol=jugador" className="btn btn-ghost btn-block">
                       {t("Crear cuenta gratis")}
                     </Link>
                   </div>

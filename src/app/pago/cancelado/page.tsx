@@ -33,8 +33,11 @@ export default async function CancelledPage({
         </p>
 
         <div className="success-actions">
-          <Link href="/app/reservas" className="btn btn-primary btn-lg">
-            <RotateCcw size={16} /> {t("Retomar el pago")}
+          <Link
+            href={params.order ? `/pago/checkout?order=${encodeURIComponent(params.order)}` : "/app/reservas"}
+            className="btn btn-primary btn-lg"
+          >
+            <RotateCcw size={16} /> {params.order ? t("Volver al pago") : t("Retomar el pago")}
           </Link>
           <Link href="/app" className="btn btn-outline btn-lg">
             <ArrowLeft size={16} /> {t("Volver al panel")}

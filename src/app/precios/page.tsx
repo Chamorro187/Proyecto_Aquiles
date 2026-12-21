@@ -17,6 +17,7 @@ import { startProAction } from "@/app/actions/bookings";
 import { euro } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { proPriceCents, stripeEnabled, isDemoMode } from "@/lib/env";
+import { PaymentBrands } from "@/components/payment-brands";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +96,7 @@ export default async function PricingPage({
                   {t("Ir a mi panel")}
                 </Link>
               ) : (
-                <Link href="/registro" className="btn btn-outline btn-lg btn-block">
+                <Link href="/registro?rol=jugador" className="btn btn-outline btn-lg btn-block">
                   {t("Crear cuenta gratis")}
                 </Link>
               )}
@@ -127,7 +128,7 @@ export default async function PricingPage({
                   <Check size={15} /> {t("Prioridad en la cola de análisis")}
                 </li>
                 <li>
-                  <ShieldCheck size={15} /> {t("Pago seguro con Stripe")}
+                  <ShieldCheck size={15} /> {t("Pago seguro con tarjeta, imagin, Bizum, PayPal o cartera")}
                 </li>
               </ul>
               {user ? (
@@ -137,10 +138,14 @@ export default async function PricingPage({
                   </button>
                 </form>
               ) : (
-                <Link href="/registro" className="btn btn-primary btn-lg btn-block">
+                <Link href="/registro?rol=jugador" className="btn btn-primary btn-lg btn-block">
                   {t("Empezar con Pro")} <ArrowUpRight size={16} />
                 </Link>
               )}
+              <div className="price-methods">
+                <span>{t("Métodos aceptados")}</span>
+                <PaymentBrands />
+              </div>
               <p className="price-note">
                 {isDemoMode() || !stripeEnabled()
                   ? t("Modo demo: pasarela de pago simulada.")
@@ -218,7 +223,7 @@ export default async function PricingPage({
                 <summary>{t("¿Cómo se paga?")}</summary>
                 <p>
                   {t(
-                    "Con Stripe: tarjeta, Apple Pay o Google Pay según el dispositivo. Aquiles no guarda datos de tarjeta.",
+                    "Con Stripe: tarjeta, imagin, Bizum, PayPal, Apple Pay o Google Pay. Eliges el método en el checkout antes de pagar y Aquiles no guarda datos de tarjeta.",
                   )}
                 </p>
               </details>

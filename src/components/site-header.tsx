@@ -58,7 +58,7 @@ export async function SiteHeader() {
               <Link href="/acceder" className="btn btn-ghost btn-sm">
                 {t("Entrar")}
               </Link>
-              <Link href="/registro" className="btn btn-primary btn-sm">
+              <Link href="/#empezar" className="btn btn-primary btn-sm">
                 {t("Empezar")} <ArrowUpRight size={15} />
               </Link>
             </>
@@ -85,7 +85,7 @@ export async function SiteHeader() {
             ) : (
               <>
                 <Link href="/acceder">{t("Entrar")}</Link>
-                <Link href="/registro">{t("Crear cuenta")}</Link>
+                <Link href="/#empezar">{t("Crear cuenta")}</Link>
               </>
             )}
           </div>

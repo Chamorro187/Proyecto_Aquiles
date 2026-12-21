@@ -8332,3 +8332,1036 @@ main {
   padding-top: 10px;
   border-top: 1px dashed var(--line);
 }
+
+/* ============================================================
+   Selector de rol, alta de entrenador con título y checkout
+   ============================================================ */
+
+.auth-card-wide {
+  width: min(620px, 100%);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.role-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+
+.role-tab:hover {
+  border-color: var(--ink);
+}
+
+.role-tab.active {
+  border-color: var(--ink);
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--surface-3);
+}
+
+.role-tab-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.role-tab.active .role-tab-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.role-tab strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.role-tab small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.66rem;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+.auth-role-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.auth-role-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+/* Portada · empezar como jugador o entrenador */
+
+.role-start {
+  padding-block: clamp(46px, 6vw, 84px);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.role-start .section-head {
+  margin-bottom: clamp(24px, 3.2vw, 40px);
+}
+
+.role-start .section-head h2 {
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+}
+
+.role-start-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.role-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(20px, 2.6vw, 30px);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+}
+
+.role-card-trainer {
+  border-color: var(--accent);
+  box-shadow: 6px 6px 0 var(--surface-3);
+}
+
+.role-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-card-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.role-card-trainer .role-card-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.role-card h3 {
+  font-size: clamp(1.35rem, 2.1vw, 1.85rem);
+  line-height: 1.04;
+  max-width: 22ch;
+}
+
+.role-card > p {
+  max-width: 54ch;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.role-card .check-list {
+  flex: 1;
+  margin-top: 0;
+}
+
+.role-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* Alta de entrenador · campos y título */
+
+.form-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.form-fieldset legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.form-fieldset legend svg {
+  color: var(--accent);
+}
+
+.choice-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.choice-chip {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.choice-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-2);
+  transition: border-color 130ms ease, background 130ms ease, color 130ms ease;
+}
+
+.choice-chip:hover span {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.choice-chip input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.choice-chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cert-upload {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--line-2);
+  background: var(--surface-2);
+}
+
+.cert-upload.has-file {
+  border-style: solid;
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success-soft) 55%, var(--surface));
+}
+
+.cert-upload.has-error {
+  border-color: var(--danger);
+}
+
+.cert-upload-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cert-upload-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.cert-upload-head strong {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+
+.cert-upload-head em {
+  padding: 2px 6px;
+  border: 1px solid var(--accent);
+  font-style: normal;
+  font-size: 0.56rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.cert-upload-head p {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.cert-upload-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.cert-upload-drop:hover {
+  border-color: var(--ink);
+}
+
+.cert-upload-drop:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.cert-upload-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.cert-upload-drop svg {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.cert-upload-drop span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cert-upload-drop b {
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cert-upload-drop small {
+  font-size: 0.66rem;
+  color: var(--ink-3);
+}
+
+.cert-upload-clear {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.68rem;
+  font-weight: 650;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cert-upload-clear:hover {
+  color: var(--accent);
+}
+
+.cert-upload-error {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+/* Panel de entrenador · alta desde jugador */
+
+.apply-steps {
+  display: grid;
+  gap: 10px;
+}
+
+.apply-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.apply-steps li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.apply-steps b {
+  flex: 0 0 auto;
+  padding-top: 1px;
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.apply-steps span {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-weight: 650;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-word;
+}
+
+.inline-link:hover {
+  color: var(--accent-2);
+}
+
+/* Marcas y métodos de pago */
+
+.pay-brands {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.price-methods {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.price-methods > span {
+  font-size: 0.6rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.price-methods .pay-brands {
+  justify-content: flex-start;
+}
+
+.price-card-pro .price-methods {
+  border-top-color: var(--panel-line);
+}
+
+.price-card-pro .price-methods > span {
+  color: rgba(242, 238, 227, 0.55);
+}
+
+.pay-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  padding: 2px 6px;
+  border: 1px solid #d9d5c8;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #161510;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pay-brand-visa {
+  color: #1a1f71;
+  font-style: italic;
+  letter-spacing: 0.05em;
+}
+
+.pay-brand-mastercard {
+  color: #c0392b;
+}
+
+.pay-brand-amex {
+  border-color: #b9d2e6;
+  background: #e8f1f8;
+  color: #1b4e79;
+}
+
+.pay-brand-imagin {
+  border-color: #9ddcf2;
+  color: #0086b3;
+}
+
+.pay-brand-bizum {
+  border-color: #9fd3ef;
+  color: #0081c6;
+}
+
+.pay-brand-paypal {
+  border-color: #b9cdf0;
+  background: #eef4ff;
+  color: #003087;
+}
+
+.pay-brand-applepay {
+  color: #111111;
+}
+
+.pay-brand-googlepay {
+  color: #1a73e8;
+}
+
+.pay-method-tag {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pay-ref-text {
+  font-size: 0.64rem;
+  color: var(--ink-3);
+  word-break: break-all;
+}
+
+/* Checkout con métodos */
+
+.pay-top-wide,
+.pay-heading,
+.pay-error,
+.pay-checkout-grid {
+  width: min(1060px, 100%);
+}
+
+.pay-heading {
+  margin-bottom: 18px;
+  color: var(--panel-ink);
+}
+
+.pay-heading .eyebrow {
+  color: rgba(242, 238, 227, 0.72);
+}
+
+.pay-heading h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+  line-height: 0.98;
+}
+
+.pay-heading p:last-child {
+  max-width: 64ch;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: rgba(242, 238, 227, 0.72);
+}
+
+.pay-error {
+  margin-bottom: 14px;
+}
+
+.pay-checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(270px, 0.72fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pay-checkout-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.pay-checkout-main form {
+  display: grid;
+  gap: 12px;
+}
+
+.pay-methods {
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+.pay-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-step-number {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.pay-step-head h2 {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.pay-step-head p {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pay-method {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.pay-method.is-active {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--surface-3);
+}
+
+.pay-method-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.pay-method:not(.is-active) .pay-method-head:hover {
+  background: var(--surface-2);
+}
+
+.pay-radio {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.pay-method.is-active .pay-radio {
+  border-color: var(--accent);
+}
+
+.pay-method.is-active .pay-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pay-method-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.pay-method.is-active .pay-method-icon {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pay-method-copy {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pay-method-copy strong {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.pay-method-copy small {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.pay-method-head .pay-brands {
+  flex: 0 0 auto;
+  max-width: 46%;
+}
+
+.pay-method-body {
+  display: grid;
+  gap: 11px;
+  margin: 0 13px 13px;
+  padding: 13px;
+  border-top: 1px dashed var(--line);
+  background: var(--surface-2);
+}
+
+.pay-method-body > .field input {
+  min-height: 42px;
+  font-size: 0.84rem;
+}
+
+.pay-card-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pay-field-wide {
+  grid-column: 1 / -1;
+}
+
+.pay-method-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pay-method-callout svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.pay-demo-hint {
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.pay-stripe-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.pay-stripe-note svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.pay-wallet-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pay-wallet-apple,
+.pay-wallet-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+
+.pay-wallet-apple {
+  background: #000000;
+  color: #ffffff;
+}
+
+.pay-wallet-google {
+  border: 1px solid #d9d5c8;
+  background: #ffffff;
+  color: #1f1f1f;
+}
+
+.pay-remember {
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.76rem;
+}
+
+.pay-security {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 0 2px;
+  font-size: 0.66rem;
+  color: rgba(242, 238, 227, 0.72);
+}
+
+.pay-security span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pay-security svg {
+  color: #ff8f7a;
+}
+
+.pay-order-card {
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 2.4vw, 24px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.8);
+}
+
+.pay-order-head h2 {
+  margin-top: 4px;
+  font-size: 1.4rem;
+  line-height: 1.05;
+}
+
+.pay-order-lines {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+
+.pay-order-lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-order-lines span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pay-order-lines strong {
+  max-width: 62%;
+  font-size: 0.76rem;
+  text-align: right;
+  word-break: break-word;
+}
+
+.pay-order-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pay-order-total span {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.pay-order-total strong {
+  font-family: var(--font-display), "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+}
+
+.pay-order-vat {
+  margin-top: -8px;
+  font-size: 0.64rem;
+  color: var(--ink-3);
+}
+
+.pay-order-action {
+  display: grid;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.pay-submit {
+  height: auto;
+  min-height: 54px;
+  padding-block: 10px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+}
+
+.pay-order-note {
+  font-size: 0.66rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink-3);
+}
+
+.pay-order-perks {
+  display: grid;
+  gap: 7px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pay-order-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pay-order-perks svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--success);
+}
+
+@media (max-width: 900px) {
+  .role-start-grid {
+    grid-template-columns: 1fr;
+  }
+  .pay-checkout-grid {
+    grid-template-columns: 1fr;
+  }
+  .pay-order-card {
+    position: static;
+  }
+}
+
+@media (max-width: 700px) {
+  .role-tabs {
+    grid-template-columns: 1fr;
+  }
+  .form-two,
+  .pay-card-form {
+    grid-template-columns: 1fr;
+  }
+  .role-card-actions .btn {
+    width: 100%;
+  }
+  .pay-heading h1 {
+    font-size: 1.7rem;
+  }
+  .pay-method-head {
+    flex-wrap: wrap;
+  }
+  .pay-method-head .pay-brands {
+    width: 100%;
+    max-width: none;
+    margin-left: 62px;
+    justify-content: flex-start;
+  }
+  .pay-method-body {
+    margin: 0 10px 10px;
+    padding: 11px;
+  }
+}

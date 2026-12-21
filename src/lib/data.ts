@@ -197,6 +197,103 @@ export async function getTrainerByUserId(userId: string): Promise<Trainer | null
   return data ? mapTrainer(data) : null;
 }
 
+export type NewTrainerInput = {
+  userId: string;
+  displayName: string;
+  federation: string;
+  certificationId: string;
+  specialties: string[];
+  languages: string[];
+  level: Trainer["level"];
+  priceCents: number;
+  bio: string;
+  certificationPath?: string | null;
+  certificationFileName?: string | null;
+};
+
+/** Crea el perfil profesional pendiente de verificación. No toca el rol: lo hace quien llama. */
+export async function createTrainerProfile(input: NewTrainerInput): Promise<Trainer> {
+  const id = randomUUID();
+  const clean = {
+    displayName: input.displayName.trim().slice(0, 120),
+    federation: input.federation.trim().slice(0, 160),
+    certificationId: input.certificationId.trim().slice(0, 60),
+    specialties: input.specialties.map((s) => s.trim()).filter(Boolean).slice(0, 8),
+    languages: input.languages.map((s) => s.trim()).filter(Boolean).slice(0, 8),
+    level: input.level,
+    priceCents: Math.max(1000, Math.min(50_000, Math.round(input.priceCents))),
+    bio: input.bio.trim().slice(0, 1200),
+  };
+
+  if (isDemoMode()) {
+    return updateDb((db) => {
+      if (db.trainers.some((t) => t.userId === input.userId)) {
+        throw new Error("Ya existe un perfil de entrenador para esta cuenta.");
+      }
+      const trainer: Trainer = {
+        id,
+        userId: input.userId,
+        displayName: clean.displayName,
+        federation: clean.federation,
+        certificationId: clean.certificationId,
+        verified: false,
+        specialties: clean.specialties,
+        languages: clean.languages,
+        level: clean.level,
+        priceCents: clean.priceCents,
+        currency: "EUR",
+        bio: clean.bio,
+        availability: [],
+        rating: 0,
+        ratingCount: 0,
+        sessionsCount: 0,
+        active: true,
+        createdAt: new Date().toISOString(),
+        certificationPath: input.certificationPath ?? null,
+        certificationFileName: input.certificationFileName ?? null,
+      };
+      db.trainers.push(trainer);
+      return trainer;
+    });
+  }
+
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin
+    .from("trainers")
+    .insert({
+      id,
+      user_id: input.userId,
+      display_name: clean.displayName,
+      federation: clean.federation,
+      certification_id: clean.certificationId,
+      verified: false,
+      specialties: clean.specialties,
+      languages: clean.languages,
+      level: clean.level,
+      price_cents: clean.priceCents,
+      currency: "EUR",
+      bio: clean.bio,
+      availability: [],
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapTrainer(data);
+}
+
+/** Elimina un perfil de entrenador recién creado si el alta no se pudo completar. */
+export async function deleteTrainerProfile(id: string): Promise<void> {
+  if (isDemoMode()) {
+    await updateDb((db) => {
+      db.trainers = db.trainers.filter((trainer) => trainer.id !== id);
+    });
+    return;
+  }
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin.from("trainers").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
 export async function listTrainerReviews(trainerId: string): Promise<Review[]> {
   if (isDemoMode()) {
     const db = await readDb();
