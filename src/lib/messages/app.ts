@@ -271,8 +271,8 @@ export const appPages: Record<string, string> = {
   "Tu panel de entrenador": "Your coach dashboard",
   "Reservas, sesiones cerradas y valoraciones.": "Bookings, closed sessions and ratings.",
   "Análisis sin límite y comparativas completas.": "Unlimited analyses and full comparisons.",
-  "9,90 € al mes. Cancela cuando quieras. Los primeros tres análisis siguen siendo gratis.":
-    "€9.90 a month. Cancel whenever you want. The first three analyses are still free.",
+  "4,99 € al mes. Cancela cuando quieras. Los primeros tres análisis siguen siendo gratis.":
+    "€4.99 a month. Cancel whenever you want. The first three analyses are still free.",
   "Pasar a Pro": "Go Pro",
 
   // Planes

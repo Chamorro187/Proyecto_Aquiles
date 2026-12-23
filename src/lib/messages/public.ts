@@ -294,8 +294,8 @@ export const publicPages: Record<string, string> = {
   "Recibirás el justificante de Stripe en tu correo.": "You will receive the Stripe receipt by email.",
 
   // Precios
-  "Plan Base gratis con tres análisis al mes. Plan Pro por 9,90 € con análisis ilimitados. Sesiones con entrenadores certificados desde 38 €.":
-    "Free Base plan with three analyses a month. Pro plan for €9.90 with unlimited analyses. Sessions with certified coaches from €38.",
+  "Plan Base gratis con tres análisis al mes. Plan Pro por 4,99 € con análisis ilimitados. Sesiones con entrenadores certificados desde 38 €.":
+    "Free Base plan with three analyses a month. Pro plan for €4.99 with unlimited analyses. Sessions with certified coaches from €38.",
   "Gratis para medir. Pro para entenderlo todo.": "Free to measure. Pro to understand it all.",
   "La medición y el historial no se pagan. El análisis técnico tiene tres usos gratis al mes; Pro los quita del medio. Las sesiones con entrenadores se pagan aparte.":
     "Measurement and history are free. Technical analysis has three free uses a month; Pro gets rid of the limit. Sessions with coaches are paid separately.",

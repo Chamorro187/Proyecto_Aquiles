@@ -427,7 +427,7 @@ export default async function DashboardPage({
             <p className="eyebrow">Aquiles Pro</p>
             <h2>{t("Análisis sin límite y comparativas completas.")}</h2>
             <p>
-              {t("9,90 € al mes. Cancela cuando quieras. Los primeros tres análisis siguen siendo gratis.")}
+              {t("4,99 € al mes. Cancela cuando quieras. Los primeros tres análisis siguen siendo gratis.")}
             </p>
           </div>
           <Link href="/app/suscripcion" className="btn btn-primary">

@@ -410,7 +410,7 @@ const orders: Order[] = [
     userId: PLAYER_ID,
     kind: "pro",
     bookingId: null,
-    amountCents: 990,
+    amountCents: 499,
     currency: "EUR",
     status: "paid",
     stripeSessionId: "cs_demo_pro_001",

@@ -29,7 +29,7 @@ Sin variables de entorno, la app arranca en modo demo y los datos viven en `.dat
 - **Checkout con métodos de pago**: `/pago/checkout` permite pagar sesiones y el pase Pro de 30 días con tarjeta, imagin, Bizum, PayPal o Apple/Google Pay en un solo flujo. Aquiles no guarda los datos de la tarjeta; el navegador recuerda el método elegido en `localStorage`. Sin claves de Stripe, el pago se simula.
 - **Verificación en dos pasos** con código de 6 dígitos por correo vía Resend. En demo sin clave, el código se muestra en pantalla.
 - **Inicio de sesión con Google** (OAuth 2.0) además de correo y contraseña.
-- **Modo claro y oscuro**, interfaz en español e inglés y diseño adaptable.
+- **Modo claro, oscuro y colorido**, interfaz en español e inglés y diseño adaptable.
 
 ---
 
@@ -72,7 +72,6 @@ SUPABASE_SERVICE_ROLE_KEY=
 
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
-STRIPE_PRICE_PRO_MONTHLY=
 
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
@@ -93,7 +92,7 @@ AQUILES_DEMO=0
 - Sin `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, se activa el modo demo.
 - `AQUILES_DEMO=1` fuerza el modo demo aunque haya credenciales.
 - `SUPABASE_SERVICE_ROLE_KEY` solo se usa en el servidor. No la expongas con prefijo `NEXT_PUBLIC_`.
-- `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/checkout`. `STRIPE_PRICE_PRO_MONTHLY` es opcional; si falta, el pase Pro usa el precio de `src/lib/env.ts` (9,90 €).
+- `STRIPE_SECRET_KEY` activa el checkout real. Sin ella, el pago se simula en `/pago/checkout`. El pase Pro cuesta 4,99 € (499 céntimos) por 30 días, fijado en `src/lib/env.ts` (`proPriceCents`); el precio del pedido se guarda en `orders.amount_cents` y se envía a Stripe como `unit_amount`, sin Price ID externo.
 - `DEMO_CERTS_DIR` es opcional en modo demo: cambia la carpeta donde se guardan los títulos de entrenador (por defecto `.data/certifications`, o `/tmp/certifications` en Vercel).
 - `OPENAI_API_KEY` es opcional. Sin clave, el análisis usa el motor local determinista.
 - `RESEND_API_KEY` activa el envío real de códigos de verificación. Sin ella, el código se muestra en la pantalla de acceso en modo demo.
@@ -186,7 +185,7 @@ update public.profiles set role = 'trainer' where id = '<uuid-del-usuario>';
 
 ## Stripe y métodos de pago
 
-1. Crea los productos o usa precios dinámicos. El pago Pro está fijado en 9,90 € por 30 días en `src/lib/env.ts` (o en `STRIPE_PRICE_PRO_MONTHLY` si se define).
+1. No hace falta crear productos ni precios en Stripe: el pago Pro se fija en 4,99 € (499 céntimos) por 30 días en `src/lib/env.ts` (`proPriceCents`) y `/api/stripe/checkout` envía `price_data.unit_amount: order.amountCents` con `price_data.currency: "eur"`.
 2. Añade `STRIPE_SECRET_KEY`.
 3. Configura el webhook en **Developers → Webhooks**:
 

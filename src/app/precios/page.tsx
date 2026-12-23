@@ -26,7 +26,7 @@ export async function generateMetadata() {
   return {
     title: t("Precios"),
     description: t(
-      "Plan Base gratis con tres análisis al mes. Plan Pro por 9,90 € con análisis ilimitados. Sesiones con entrenadores certificados desde 38 €.",
+      "Plan Base gratis con tres análisis al mes. Plan Pro por 4,99 € con análisis ilimitados. Sesiones con entrenadores certificados desde 38 €.",
     ),
   };
 }

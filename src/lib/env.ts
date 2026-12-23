@@ -16,5 +16,5 @@ export function aiEnabled(): boolean {
 }
 
 export function proPriceCents(): number {
-  return 990;
+  return 499;
 }
